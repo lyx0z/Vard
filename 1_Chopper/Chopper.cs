@@ -17,7 +17,7 @@ public class Chopper
             
             if (code[i] == '"')
             {
-                i++; // skip opening quote
+                i++;
                 var start = i;
                 while (i < code.Length && code[i] != '"')
                 {
