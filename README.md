@@ -26,7 +26,7 @@ mut int[0..100] hp = 100;
 mut string name = "Nikita";
 ```
 
-Running `vard run Examples/hello.vrd`:
+Running `vard run examples/hello.vrd`:
 ```text
 mut int[0..100] hp = 100;
 mut string name = "Hello World!";
@@ -89,7 +89,7 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/) and `gcc` on your `PAT
 ```bash
 git clone https://github.com/lyx0z/Vard.git
 cd Vard
-dotnet run --project src/Vard -- run Examples/hello.vrd
+dotnet run --project src/Vard -- run examples/hello.vrd
 ```
 
 Usage: `vard run <file.vrd>`. It compiles the file to a temporary C program, builds it with `gcc`, runs it, and returns the program's exit code.
@@ -107,7 +107,7 @@ Vard/
 │   ├── 4_CWriter/       # C code generator (CodeWriter)
 │   ├── CompileError.cs  # Error type for bad Vard code
 │   └── Program.cs       # CLI: `vard run`, calls gcc
-├── Examples/            # Sample .vrd programs
+├── examples/            # Sample .vrd programs
 ├── docs/SPEC.md         # Language spec & roadmap
 ├── assets/              # Logo & README images
 └── CLAUDE.md            # Code style & review guidelines

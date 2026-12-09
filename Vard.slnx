@@ -5,7 +5,8 @@
     <File Path="docs/SPEC.md" />
   </Folder>
   <Folder Name="/examples/">
-    <File Path="Examples/hello.vrd" />
+    <File Path="examples/combat.vrd" />
+    <File Path="examples/hello.vrd" />
   </Folder>
   <Project Path="src/Vard/Vard.csproj" />
 </Solution>

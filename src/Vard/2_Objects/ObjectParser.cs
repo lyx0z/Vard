@@ -35,22 +35,25 @@ public class ObjectParser(List<Token> tokens)
     private static string Describe(Token token) =>
         token.Type == TokenType.Eof ? "end of file" : $"'{token.Text}'";
 
+    private static int ParseInt(Token token) =>
+        int.TryParse(token.Text, out var n)
+            ? n
+            : throw new CompileError($"Number '{token.Text}' is too big", token.Line);
+
     private Expr ParsePrimary()
     {
         var token = Advance();
 
         return token.Type switch
         {
-            TokenType.Number => int.TryParse(token.Text, out var n)
-                ? new NumberExpr(n, token.Line)
-                : throw new CompileError($"Number '{token.Text}' is too big", token.Line),
+            TokenType.Number => new NumberExpr(ParseInt(token), token.Line),
             TokenType.String => new StringExpr(token.Text, token.Line),
             TokenType.Word => new IdentifierExpr(token.Text, token.Line),
             _ => throw new CompileError($"Unexpected {Describe(token)}", token.Line),
         };
     }
 
-    public VariableStmt ParseVariable()
+    private VariableStmt ParseVariable()
     {
         var isMutable = false;
 
@@ -61,7 +64,7 @@ public class ObjectParser(List<Token> tokens)
         }
 
         var typeToken = Expect(TokenType.Word);
-        TypeRange? Range = null;
+        TypeRange? range = null;
         if (Current is { Type: TokenType.Symbol, Text: "[" })
         {
             Advance();
@@ -70,9 +73,7 @@ public class ObjectParser(List<Token> tokens)
             var maxToken = Expect(TokenType.Number);
             Expect(TokenType.Symbol, "]");
 
-            var min = int.Parse(minToken.Text);
-            var max = int.Parse(maxToken.Text);
-            Range = new TypeRange(min, max);
+            range = new TypeRange(ParseInt(minToken), ParseInt(maxToken));
         }
 
         var nameToken = Expect(TokenType.Word);
@@ -81,7 +82,7 @@ public class ObjectParser(List<Token> tokens)
         Expect(TokenType.Symbol, ";");
 
         return new VariableStmt(
-            Range,
+            range,
             isMutable,
             typeToken.Text,
             nameToken.Text,
@@ -107,7 +108,6 @@ public class ObjectParser(List<Token> tokens)
             return ParsePrint();
         }
 
-        
         if (Current.Type == TokenType.Word && Peek() is { Type: TokenType.Symbol, Text: "=" })
         {
             return ParseAssign();

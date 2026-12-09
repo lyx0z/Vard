@@ -1,0 +1,61 @@
+// === Vard RPG: Boss Fight ===
+// Shows off: immutable vs mut, ranged ints, strings,
+// assignment, copying one variable into another, and print.
+
+// --- Constants (no mut: these never change) ---
+string hero = "Kael";
+string boss = "The Hollow Warden";
+int[0..100] max_hp = 100;
+int[0..3] max_flasks = 3;
+
+// --- Mutable state, every value has a range ---
+mut int[0..100] hp = max_hp;
+mut int[0..100] boss_hp = max_hp;
+mut int[0..3] flasks = max_flasks;
+mut string action = "Draws sword";
+
+print("
+  +-----------------------+
+  |   BOSS  ENCOUNTER     |
+  +-----------------------+");
+print(hero);
+print("vs");
+print(boss);
+
+// --- Turn 1: hero opens strong ---
+action = "Rising slash";
+boss_hp = 70;
+
+print("[Turn 1]");
+print(action);
+print(boss_hp);
+
+// --- Turn 2: boss hits back hard ---
+action = "Warden slams the ground";
+hp = 25;
+
+print("[Turn 2]");
+print(action);
+print(hp);
+
+// --- Turn 3: drink a flask, back to full ---
+action = "Drinks a flask";
+flasks = 2;
+hp = max_hp;
+
+print("[Turn 3]");
+print(action);
+print(hp);
+print(flasks);
+
+// --- Turn 4: finisher ---
+action = "Final strike";
+boss_hp = 0;
+
+print("[Turn 4]");
+print(action);
+print(boss_hp);
+
+print("=== VICTORY ===");
+print(hero);
+print("stands alone.");
