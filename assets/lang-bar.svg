@@ -10,9 +10,9 @@
   </style>
   <clipPath id="pill"><rect width="800" height="8" rx="4.0"/></clipPath>
   <g clip-path="url(#pill)">
-    <rect x="0.00" y="0" width="779.82" height="8" fill="#710087"><title>C# 97.5%</title></rect><rect x="779.82" y="0" width="20.18" height="8" fill="#F24E1E"><title>Vard 2.5%</title></rect>
+    <rect x="0.00" y="0" width="783.09" height="8" fill="#178600"><title>C# 97.9%</title></rect><rect x="783.09" y="0" width="16.91" height="8" fill="#F24E1E"><title>Vard 2.1%</title></rect>
   </g>
   <g>
-    <circle cx="4.0" cy="35.0" r="4" fill="#710087"/><text x="14.0" y="35.0" class="name">C#</text><text x="32.4" y="35.0" class="pct">97.5%</text><circle cx="92.4" cy="35.0" r="4" fill="#F24E1E"/><text x="102.4" y="35.0" class="name">Vard</text><text x="135.2" y="35.0" class="pct">2.5%</text>
+    <circle cx="4.0" cy="35.0" r="4" fill="#178600"/><text x="14.0" y="35.0" class="name">C#</text><text x="32.4" y="35.0" class="pct">97.9%</text><circle cx="92.4" cy="35.0" r="4" fill="#F24E1E"/><text x="102.4" y="35.0" class="name">Vard</text><text x="135.2" y="35.0" class="pct">2.1%</text>
   </g>
 </svg>
