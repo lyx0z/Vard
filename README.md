@@ -4,8 +4,9 @@
 
 # Vard
 
-**A custom programming language & compiler written from scratch in C# (.NET 10).**  
-*Explicit mutability. Built-in ranged types. Zero boilerplate.*
+**A custom programming language & compiler written from scratch in C# (.NET 10).**
+
+<img src="assets/tagline.svg" alt="Explicit mutability. Built-in ranged types. Zero boilerplate." width="800" />
 
 ![.NET 10](https://img.shields.io/badge/.NET-10-000000?style=for-the-badge&logo=dotnet&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-Compiler-000000?style=for-the-badge&logo=csharp&logoColor=white)
@@ -13,18 +14,83 @@
 
 <img src="assets/lang-bar.svg" alt="Languages" />
 
+[Features](#features) · [Syntax](#syntax-preview) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Quick Start](#quick-start)
+
 </div>
 
 
 ---
 
+## Features
+
+<table>
+<tr>
+<th width="33%">Ranged types</th>
+<th width="33%">Explicit mutability</th>
+<th width="33%">Whitelist / blacklist access</th>
+</tr>
+<tr>
+<td>
+
+Bounds live in the type itself. No manual clamping.
+
+```cs
+mut int[0..100] hp = 100;
+```
+
+</td>
+<td>
+
+Everything is immutable unless you say `mut`.
+
+```cs
+string title = "Vard";
+mut int count = 0;
+```
+
+</td>
+<td>
+
+`except[...]` hides from all but the listed types; `only[...]` exposes to all but them.
+
+```cs
+except[Parser] Token Peek() { }
+only[] void Main() { }
+```
+
+</td>
+</tr>
+</table>
+
+---
+
 ## Syntax Preview
 
-```text
-// Explicit mutability & native ranged types
+<table>
+<tr><th>Vard <code>.vrd</code></th><th>C output</th></tr>
+<tr>
+<td>
+
+```cs
 mut int[0..100] hp = 100;
-mut string name = "Nikita";
+string name = "Vard";
+
+hp = 250; // compile error: out of range
 ```
+
+</td>
+<td>
+
+```c
+int hp = 100;
+const char* name = "Vard";
+
+/* range check: 3_Rules (planned) */
+```
+
+</td>
+</tr>
+</table>
 
 Running `vard run Examples/hello.vrd`:
 ```text
@@ -63,10 +129,7 @@ Hello World!
 
 Vard is built as a clean, multi-stage pipeline with zero external parser generators.
 
-```text
-.vrd source ──▶ [ 1_Chopper ] ──▶ [ 2_Objects ] ──▶ [ 3_Rules ] ──▶ [ 4_CWriter ] ──▶ gcc ──▶ run
-                   (Lexer)           (Parser)       (Semantics)      (C codegen)
-```
+<p align="center"><img src="assets/pipeline.svg" alt="Pipeline: 1_Chopper → 2_Objects → 3_Rules → 4_CWriter" width="800" /></p>
 
 | Stage | Module | Status | What it does |
 | :--- | :--- | :---: | :--- |
@@ -79,6 +142,16 @@ Bad Vard code stops the pipeline with a `CompileError` that names the line:
 ```text
 Error: Line 1: Unknown variable 'nope'
 ```
+
+### Roadmap
+
+- [x] Lexer: words, numbers, ranges, strings, symbols, comments
+- [x] Parser: variable declarations, assignments, `print(...)` → AST
+- [ ] Parser: functions, `except[...]` / `only[...]` visibility
+- [ ] Rules: mutability + type checks
+- [ ] Rules: range bounds (`int[0..100]`)
+- [x] CWriter: emit C, compile with `gcc` (`vard run`)
+- [ ] Self-hosting: rewrite the compiler in Vard
 
 ---
 
@@ -120,3 +193,11 @@ Vard/
 I'm building Vard to learn C# and how compilers work, so I write the compiler myself. I use [Claude](https://claude.ai) mainly as a code reviewer and mentor. It reviews my changes, explains concepts, and points out bugs (the review rules are in [`CLAUDE.md`](CLAUDE.md)).
 
 Claude also wrote a few pieces from my specs: the `gcc` runner in `Program.cs`, the first version of `CodeWriter`, and some small parser helpers.
+
+---
+
+<div align="center">
+
+<sub>Built from scratch, one stage at a time. Full language cheat sheet in <a href="docs/SPEC.md"><code>SPEC.md</code></a>.</sub>
+
+</div>
