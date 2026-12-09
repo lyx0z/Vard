@@ -12,7 +12,8 @@ public static class TextChopper
         {
             if (char.IsWhiteSpace(code[i]))
             {
-                if (code[i] == '\n') line++;
+                if (code[i] == '\n')
+                    line++;
                 i++;
                 continue;
             }
@@ -24,7 +25,8 @@ public static class TextChopper
                 var start = i;
                 while (i < code.Length && code[i] != '"')
                 {
-                    if (code[i] == '\n') line++;
+                    if (code[i] == '\n')
+                        line++;
                     i++;
                 }
 
@@ -34,7 +36,7 @@ public static class TextChopper
                 }
 
                 tokens.Add(new Token(TokenType.String, code[start..i], startLine));
-                i++; 
+                i++;
             }
             else if (char.IsLetter(code[i]) || code[i] == '_')
             {
