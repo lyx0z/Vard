@@ -5,7 +5,7 @@
     .num  { font: 600 11px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; fill: #59636e; }
     .name { font-size: 17px; font-weight: 700; fill: #1f2328; }
     .sub  { font-size: 11px; fill: #59636e; }
-    .st   { font-weight: 700; letter-spacing: .04em; }
+    .st   { font-size: 10px; font-weight: 700; letter-spacing: .04em; }
     .box  { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
     .done .box   { fill: #71008712; stroke: #710087; }
     .done .dot, .done .st { fill: #710087; }
@@ -39,32 +39,36 @@
 <g class="done">
     <rect x="18" y="26" width="150" height="84" rx="10" class="box"/>
     <text x="32" y="46" class="num">01</text>
-    <circle cx="152" cy="46" r="4" class="dot"/>
+    <text x="154" y="46" class="sub st" text-anchor="end">DONE</text>
+    <circle cx="113" cy="46" r="3.5" class="dot"/>
     <text x="32" y="71" class="name">Chopper</text>
-    <text x="32" y="92" class="sub">Lexer · <tspan class="st">DONE</tspan></text>
+    <text x="32" y="92" class="sub">Lexer</text>
   </g>
 <line x1="174" y1="68.0" x2="206" y2="68.0" class="flow live"/><path d="M205,63.0 L211,68.0 L205,73.0" class="head live"/>
 <g class="active">
     <rect x="214" y="26" width="150" height="84" rx="10" class="box"/>
     <text x="228" y="46" class="num">02</text>
-    <circle cx="348" cy="46" r="4" class="dot"/>
+    <text x="350" y="46" class="sub st" text-anchor="end">IN PROGRESS</text>
+    <circle cx="266" cy="46" r="3.5" class="dot"/>
     <text x="228" y="71" class="name">Objects</text>
-    <text x="228" y="92" class="sub">Parser · AST · <tspan class="st">IN PROGRESS</tspan></text>
+    <text x="228" y="92" class="sub">Parser · AST</text>
   </g>
 <line x1="370" y1="68.0" x2="402" y2="68.0" class="flow"/><path d="M401,63.0 L407,68.0 L401,73.0" class="head "/>
 <g class="planned">
     <rect x="410" y="26" width="150" height="84" rx="10" class="box"/>
     <text x="424" y="46" class="num">03</text>
-    <circle cx="544" cy="46" r="4" class="dot"/>
+    <text x="546" y="46" class="sub st" text-anchor="end">PLANNED</text>
+    <circle cx="485" cy="46" r="3.5" class="dot"/>
     <text x="424" y="71" class="name">Rules</text>
-    <text x="424" y="92" class="sub">Semantics · <tspan class="st">PLANNED</tspan></text>
+    <text x="424" y="92" class="sub">Semantics</text>
   </g>
 <line x1="566" y1="68.0" x2="598" y2="68.0" class="flow"/><path d="M597,63.0 L603,68.0 L597,73.0" class="head "/>
 <g class="planned">
     <rect x="606" y="26" width="150" height="84" rx="10" class="box"/>
     <text x="620" y="46" class="num">04</text>
-    <circle cx="740" cy="46" r="4" class="dot"/>
+    <text x="742" y="46" class="sub st" text-anchor="end">PLANNED</text>
+    <circle cx="681" cy="46" r="3.5" class="dot"/>
     <text x="620" y="71" class="name">CWriter</text>
-    <text x="620" y="92" class="sub">C codegen · <tspan class="st">PLANNED</tspan></text>
+    <text x="620" y="92" class="sub">C codegen</text>
   </g>
 </svg>
