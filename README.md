@@ -11,6 +11,8 @@
 ![C#](https://img.shields.io/badge/C%23-Compiler-000000?style=for-the-badge&logo=csharp&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-In_Progress-000000?style=for-the-badge)
 
+<img src="assets/lang-bar.svg" alt="Languages" />
+
 </div>
 
 

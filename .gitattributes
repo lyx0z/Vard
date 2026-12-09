@@ -1,0 +1,13 @@
+# Vard (.vrd) syntax highlighting on GitHub.
+#
+# Why C#: Vard is type-first (`int x`, `List<Token> Chop(string code ...)`),
+# and C# knows every Vard primitive and core keyword as-is: int, string, char,
+# bool, void, struct, enum, if/else, while, for/in, return, true/false, plus
+# `List<T>` generics, 'c' char literals, "strings" and // comments.
+# Rust was the runner-up (it gets `mut`, `..` and parenless if/for right) but
+# doesn't recognize int/string/void, which show up on almost every Vard line.
+# Only `mut`, `except[...]` and `only[...]` stay unhighlighted with C#.
+#
+# Side effect: GitHub's own repo language stats will count .vrd as C#.
+# The custom bar in assets/lang-bar.svg still shows Vard separately.
+*.vrd linguist-language=C#

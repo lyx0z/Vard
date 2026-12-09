@@ -1,0 +1,40 @@
+name: Language Bar
+
+on:
+  push:
+    paths-ignore:
+      - "assets/lang-bar.svg"
+      - "**/*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lang-bar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate language bar
+        run: python .github/scripts/lang_bar.py
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- assets/lang-bar.svg && [ -z "$(git ls-files --others --exclude-standard assets/lang-bar.svg)" ]; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/lang-bar.svg
+          git commit -m "Update language bar [skip ci]"
+          git push
