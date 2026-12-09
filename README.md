@@ -36,13 +36,23 @@ string title = "Vard";
 mut int count = 0;
 ```
 
-**Whitelist / blacklist access.** `except[...]` hides from all but the
-listed types; `only[...]` exposes to all but them.
+**File-level access.** `only[...]` allows just the listed files;
+`except[...]` allows all but them. Empty `[]` means private / public.
 
 ```cs
-except[Parser] Token Peek() { }
-only[] void Main() { }
+only[Parser] Token Peek() { }
+except[] void Main() { }
 ```
+
+**Plain-English logic.** `=` assigns; comparisons use words.
+
+```cs
+if status is "Dead" or "Stunned" { }
+```
+
+**Planned for v1:** `freeze`, unit-tagged ints (`int<hp>`), exhaustive
+`enum`s, arrow `switch`, multi-return, `watch` triggers, string
+interpolation and inline `test` blocks. See [`SPEC.md`](docs/SPEC.md).
 
 ---
 
@@ -261,9 +271,11 @@ Error: Line 1: Unknown variable 'nope'
 
 - [x] Lexer: words, numbers, ranges, strings, symbols, comments
 - [x] Parser: variable declarations, assignments, `print(...)` → AST
-- [ ] Parser: functions, `except[...]` / `only[...]` visibility
-- [ ] Rules: mutability + type checks
-- [ ] Rules: range bounds (`int[0..100]`)
+- [ ] Parser: functions, `only[...]` / `except[...]` visibility
+- [ ] Parser: `is` / `and` / `or`, `if`, `while`, `for`, `switch`
+- [ ] Rules: mutability, `freeze` + type checks
+- [ ] Rules: range bounds (`int[0..100]`) and unit tags (`int<hp>`)
+- [ ] Enums, multi-return, string interpolation, `watch`, `test`
 - [x] CWriter: emit C, compile with `gcc` (`vard run`)
 - [ ] Self-hosting: rewrite the compiler in Vard
 
