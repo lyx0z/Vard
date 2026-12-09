@@ -1,8 +1,6 @@
-using Vard.Chopper;
+namespace Vard.Chopper;
 
-namespace Vard._1_Chopper;
-
-public class TextChopper
+public static class TextChopper
 {
     public static List<Token> Chop(string code)
     {
@@ -32,7 +30,7 @@ public class TextChopper
 
                 if (i >= code.Length)
                 {
-                    throw new Exception($"Unterminated string on line {startLine}");
+                    throw new CompileError("Unterminated string", startLine);
                 }
 
                 tokens.Add(new Token(TokenType.String, code[start..i], startLine));
@@ -77,6 +75,7 @@ public class TextChopper
             }
         }
 
+        tokens.Add(new Token(TokenType.Eof, "", line));
         return tokens;
     }
 }

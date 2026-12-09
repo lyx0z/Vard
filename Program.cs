@@ -1,11 +1,18 @@
-﻿using Vard._1_Chopper;
+using Vard;
 using Vard.Chopper;
+using Vard.Objects;
 
-var code = File.ReadAllText("Examples/hello.vrd");
-var chopper = new TextChopper();
-var tokens = TextChopper.Chop(code);
+var code = "mut int hp = 100;";
 
-foreach (var token in tokens)
+try
 {
-    Console.WriteLine(token);
+    var tokens = TextChopper.Chop(code);
+    var parser = new ObjectParser(tokens);
+    var variable = parser.ParseVariable();
+
+    Console.WriteLine(variable);
+}
+catch (CompileError e)
+{
+    Console.Error.WriteLine($"Error: {e.Message}");
 }

@@ -6,7 +6,8 @@ public enum TokenType
     Number,  // 0, 100
     Range,   // ..
     Symbol,  // [, ], =, ;
-    String
+    String,
+    Eof      // always the last token
 }
 
 public record Token(TokenType Type, string Text, int Line);
