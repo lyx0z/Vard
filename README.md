@@ -14,8 +14,53 @@
 
 <img src="assets/lang-bar.svg" alt="Languages" />
 
+[Features](#features) · [Syntax](#syntax-preview) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Quick Start](#quick-start)
+
 </div>
 
+
+---
+
+## Features
+
+<table>
+<tr>
+<th width="33%">Ranged types</th>
+<th width="33%">Explicit mutability</th>
+<th width="33%">Whitelist / blacklist access</th>
+</tr>
+<tr>
+<td>
+
+Bounds live in the type itself. No manual clamping.
+
+```cs
+mut int[0..100] hp = 100;
+```
+
+</td>
+<td>
+
+Everything is immutable unless you say `mut`.
+
+```cs
+string title = "Vard";
+mut int count = 0;
+```
+
+</td>
+<td>
+
+`except[...]` hides from all but the listed types; `only[...]` exposes to all but them.
+
+```cs
+except[Parser] Token Peek() { }
+only[] void Main() { }
+```
+
+</td>
+</tr>
+</table>
 
 ---
 
@@ -115,3 +160,11 @@ Vard/
 ├── Program.cs    # Entry point
 └── CLAUDE.md     # Code style & review guidelines
 ```
+
+---
+
+<div align="center">
+
+<sub>Built from scratch, one stage at a time. Full language cheat sheet in <a href="SPEC.md"><code>SPEC.md</code></a>.</sub>
+
+</div>

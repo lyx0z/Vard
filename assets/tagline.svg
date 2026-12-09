@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="44" viewBox="0 0 800 44" role="img" aria-label="Explicit mutability. Built-in ranged types. Zero boilerplate. Written from scratch in C#.">
   <style>
     text { font: 600 20px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; dominant-baseline: central; }
-    .t { fill: #710087; }
+    .t { fill: #1f2328; }
     .p { fill: #F24E1E; }
     .cur { fill: #F24E1E; }
-    @media (prefers-color-scheme: dark) { .t { fill: #d58cff; } }
+    @media (prefers-color-scheme: dark) { .t { fill: #ffffff; } }
   </style>
   <clipPath id="c0"><rect x="290.0" y="0" height="44" width="0">
     <animate attributeName="width" dur="14.0s" repeatCount="indefinite" keyTimes="0.0000;0.0050;0.0950;0.1950;0.2400;1.0000" values="0;0;240;240;0;0"/></rect></clipPath>

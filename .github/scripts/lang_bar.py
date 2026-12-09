@@ -33,8 +33,8 @@ LANGUAGES: dict[str, tuple[str, str]] = {
     # Custom
     ".vrd": ("Vard", "#F24E1E"),
     # .NET
-    ".cs": ("C#", "#178600"),
-    ".csx": ("C#", "#178600"),
+    ".cs": ("C#", "#9B4F96"),
+    ".csx": ("C#", "#9B4F96"),
     ".fs": ("F#", "#b845fc"),
     ".fsx": ("F#", "#b845fc"),
     ".vb": ("Visual Basic .NET", "#945db7"),
