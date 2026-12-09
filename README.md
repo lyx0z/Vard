@@ -67,7 +67,7 @@ only[] void Main() { }
 ## Syntax Preview
 
 <table>
-<tr><th>Vard <code>.vrd</code></th><th>C output <sub>(planned)</sub></th></tr>
+<tr><th>Vard <code>.vrd</code></th><th>C output</th></tr>
 <tr>
 <td>
 
@@ -82,30 +82,45 @@ hp = 250; // compile error: out of range
 <td>
 
 ```c
-int hp = 100;          /* bounds: 0..100 */
+int hp = 100;
 const char* name = "Vard";
 
-/* rejected by 3_Rules before codegen */
+/* range check: 3_Rules (planned) */
 ```
 
 </td>
 </tr>
 </table>
 
-Running `TextChopper` on current `Examples/hello.vrd`:
-
+Running `vard run examples/hello.vrd`:
 ```text
-Token { Type = Word,   Text = mut,    Line = 2 }
-Token { Type = Word,   Text = int,    Line = 2 }
-Token { Type = Symbol, Text = [,      Line = 2 }
-Token { Type = Number, Text = 0,      Line = 2 }
-Token { Type = Range,  Text = ..,     Line = 2 }
-Token { Type = Number, Text = 100,    Line = 2 }
-Token { Type = Symbol, Text = ],      Line = 2 }
-Token { Type = Word,   Text = hp,     Line = 2 }
-Token { Type = Symbol, Text = =,      Line = 2 }
-Token { Type = Number, Text = 100,    Line = 2 }
-Token { Type = Symbol, Text = ;,      Line = 2 }
+mut int[0..100] hp = 100;
+mut string name = "Hello World!";
+// COMMENT
+hp = 50;
+
+print(hp);
+print(name);
+```
+
+Vard turns it into C behind the scenes:
+```c
+#include <stdio.h>
+
+int main(void) {
+    int hp = 100;
+    const char* name = "Hello World!";
+    hp = 50;
+    printf("%d\n", hp);
+    printf("%s\n", name);
+    return 0;
+}
+```
+
+Then compiles it with `gcc` and runs it:
+```text
+50
+Hello World!
 ```
 
 ---
@@ -118,32 +133,39 @@ Vard is built as a clean, multi-stage pipeline with zero external parser generat
 
 | Stage | Module | Status | What it does |
 | :--- | :--- | :---: | :--- |
-| **1** | `1_Chopper` | Done | Scans source into typed tokens (`Word`, `Number`, `Range`, `String`, `Symbol`) with line tracking and `//` comment stripping. |
-| **2** | `2_Objects` | In Progress | Turns flat token streams into structured syntax objects (AST). |
-| **3** | `3_Rules` | Planned | Enforces types, mutability, and compile-time/runtime range bounds (`int[0..100]`). |
-| **4** | `4_CWriter` | Planned | Emits C code from the validated AST. |
+| **1** | `1_Chopper` | Done | Scans source into typed tokens (`Word`, `Number`, `Range`, `String`, `Symbol`, `Eof`) with line tracking and `//` comment stripping. |
+| **2** | `2_Objects` | In Progress | Parses tokens into AST objects: variable declarations (with `mut` and ranges like `int[0..100]`), assignments (`hp = 50;`) and `print(...)`. |
+| **3** | `3_Rules` | Planned | Enforces types, mutability, declared-before-use, and range bounds. |
+| **4** | `4_CWriter` | Working | Turns the AST into C (`int`, `string` → `const char*`, assignments, `print` → `printf`). |
+
+Bad Vard code stops the pipeline with a `CompileError` that names the line:
+```text
+Error: Line 1: Unknown variable 'nope'
+```
 
 ### Roadmap
 
 - [x] Lexer: words, numbers, ranges, strings, symbols, comments
-- [ ] Parser: variable declarations → AST
+- [x] Parser: variable declarations, assignments, `print(...)` → AST
 - [ ] Parser: functions, `except[...]` / `only[...]` visibility
 - [ ] Rules: mutability + type checks
 - [ ] Rules: range bounds (`int[0..100]`)
-- [ ] CWriter: emit C, compile with `gcc` / `clang`
+- [x] CWriter: emit C, compile with `gcc` (`vard run`)
 - [ ] Self-hosting: rewrite the compiler in Vard
 
 ---
 
 ## Quick Start
 
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/).
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/) and `gcc` on your `PATH`.
 
 ```bash
 git clone https://github.com/lyx0z/Vard.git
 cd Vard
-dotnet run
+dotnet run --project src/Vard -- run examples/hello.vrd
 ```
+
+Usage: `vard run <file.vrd>`. It compiles the file to a temporary C program, builds it with `gcc`, runs it, and returns the program's exit code.
 
 ---
 
@@ -151,20 +173,31 @@ dotnet run
 
 ```text
 Vard/
-├── 1_Chopper/    # Lexer (TextChopper, Token, TokenType)
-├── 2_Objects/    # Parser & AST nodes
-├── 3_Rules/      # Semantic checks (planned)
-├── 4_CWriter/    # C code generator (planned)
-├── assets/       # Logo & README graphics
-├── Examples/     # Sample .vrd programs
-├── Program.cs    # Entry point
-└── CLAUDE.md     # Code style & review guidelines
+├── src/Vard/
+│   ├── 1_Chopper/       # Lexer (TextChopper, Token, TokenType)
+│   ├── 2_Objects/       # Parser & AST nodes
+│   ├── 3_Rules/         # Validator (not started)
+│   ├── 4_CWriter/       # C code generator (CodeWriter)
+│   ├── CompileError.cs  # Error type for bad Vard code
+│   └── Program.cs       # CLI: `vard run`, calls gcc
+├── examples/            # Sample .vrd programs
+├── docs/SPEC.md         # Language spec & roadmap
+├── assets/              # Logo & README images
+└── CLAUDE.md            # Code style & review guidelines
 ```
+
+---
+
+## How I Use AI
+
+I'm building Vard to learn C# and how compilers work, so I write the compiler myself. I use [Claude](https://claude.ai) mainly as a code reviewer and mentor. It reviews my changes, explains concepts, and points out bugs (the review rules are in [`CLAUDE.md`](CLAUDE.md)).
+
+Claude also wrote a few pieces from my specs: the `gcc` runner in `Program.cs`, the first version of `CodeWriter`, and some small parser helpers.
 
 ---
 
 <div align="center">
 
-<sub>Built from scratch, one stage at a time. Full language cheat sheet in <a href="SPEC.md"><code>SPEC.md</code></a>.</sub>
+<sub>Built from scratch, one stage at a time. Full language cheat sheet in <a href="docs/SPEC.md"><code>SPEC.md</code></a>.</sub>
 
 </div>

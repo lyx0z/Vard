@@ -1,3 +1,12 @@
 <Solution>
-  <Project Path="Vard.csproj" />
+  <Folder Name="/docs/">
+    <File Path="README.md" />
+    <File Path="CLAUDE.md" />
+    <File Path="docs/SPEC.md" />
+  </Folder>
+  <Folder Name="/examples/">
+    <File Path="examples/combat.vrd" />
+    <File Path="examples/hello.vrd" />
+  </Folder>
+  <Project Path="src/Vard/Vard.csproj" />
 </Solution>
