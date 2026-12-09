@@ -1,8 +1,9 @@
-﻿using Vard.Chopper;
+﻿using Vard._1_Chopper;
+using Vard.Chopper;
 
 var code = File.ReadAllText("Examples/hello.vrd");
-var chopper = new Chopper();
-var tokens = chopper.Chop(code);
+var chopper = new TextChopper();
+var tokens = TextChopper.Chop(code);
 
 foreach (var token in tokens)
 {

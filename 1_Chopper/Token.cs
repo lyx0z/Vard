@@ -9,4 +9,4 @@ public enum TokenType
     String
 }
 
-public record Token(TokenType Type, string Text);
+public record Token(TokenType Type, string Text, int Line);
