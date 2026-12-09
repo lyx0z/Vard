@@ -23,44 +23,26 @@
 
 ## Features
 
-<table>
-<tr>
-<th width="33%">Ranged types</th>
-<th width="33%">Explicit mutability</th>
-<th width="33%">Whitelist / blacklist access</th>
-</tr>
-<tr>
-<td>
-
-Bounds live in the type itself. No manual clamping.
+**Ranged types.** Bounds live in the type itself. No manual clamping.
 
 ```cs
 mut int[0..100] hp = 100;
 ```
 
-</td>
-<td>
-
-Everything is immutable unless you say `mut`.
+**Explicit mutability.** Everything is immutable unless you say `mut`.
 
 ```cs
 string title = "Vard";
 mut int count = 0;
 ```
 
-</td>
-<td>
-
-`except[...]` hides from all but the listed types; `only[...]` exposes to all but them.
+**Whitelist / blacklist access.** `except[...]` hides from all but the
+listed types; `only[...]` exposes to all but them.
 
 ```cs
 except[Parser] Token Peek() { }
 only[] void Main() { }
 ```
-
-</td>
-</tr>
-</table>
 
 ---
 
@@ -75,7 +57,7 @@ only[] void Main() { }
 mut int[0..100] hp = 100;
 string name = "Vard";
 
-hp = 250; // compile error: out of range
+hp = 250; // error (once 3_Rules lands)
 ```
 
 </td>
@@ -123,20 +105,152 @@ Then compiles it with `gcc` and runs it:
 Hello World!
 ```
 
+### Bigger example: a boss fight
+
+[`examples/combat.vrd`](examples/combat.vrd) uses everything Vard has so far.
+Its C translation is [`examples/combat.c`](examples/combat.c).
+
+<details>
+<summary><b>combat.vrd</b> (Vard)</summary>
+
+```cs
+// === Vard RPG: Boss Fight ===
+// Shows off: immutable vs mut, ranged ints, strings,
+// assignment, copying one variable into another, and print.
+
+// --- Constants (no mut: these never change) ---
+string hero = "Kael";
+string boss = "The Hollow Warden";
+int[0..100] max_hp = 100;
+int[0..3] max_flasks = 3;
+
+// --- Mutable state, every value has a range ---
+mut int[0..100] hp = max_hp;
+mut int[0..100] boss_hp = max_hp;
+mut int[0..3] flasks = max_flasks;
+mut string action = "Draws sword";
+
+print("
++--------------+
+|  BOSS FIGHT  |
++--------------+");
+print(hero);
+print("vs");
+print(boss);
+
+// --- Turn 1: hero opens strong ---
+action = "Rising slash";
+boss_hp = 70;
+
+print("[Turn 1]");
+print(action);
+print(boss_hp);
+
+// --- Turn 2: boss hits back hard ---
+action = "Warden slams the ground";
+hp = 25;
+
+print("[Turn 2]");
+print(action);
+print(hp);
+
+// --- Turn 3: drink a flask, back to full ---
+action = "Drinks a flask";
+flasks = 2;
+hp = max_hp;
+
+print("[Turn 3]");
+print(action);
+print(hp);
+print(flasks);
+
+// --- Turn 4: finisher ---
+action = "Final strike";
+boss_hp = 0;
+
+print("[Turn 4]");
+print(action);
+print(boss_hp);
+
+print("=== VICTORY ===");
+print(hero);
+print("stands alone.");
+```
+
+</details>
+
+<details>
+<summary><b>combat.c</b> (what Vard generates)</summary>
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    const char* hero = "Kael";
+    const char* boss = "The Hollow Warden";
+    int max_hp = 100;
+    int max_flasks = 3;
+    int hp = max_hp;
+    int boss_hp = max_hp;
+    int flasks = max_flasks;
+    const char* action = "Draws sword";
+    printf("%s\n", "\n+--------------+\n|  BOSS FIGHT  |\n+--------------+");
+    printf("%s\n", hero);
+    printf("%s\n", "vs");
+    printf("%s\n", boss);
+    action = "Rising slash";
+    boss_hp = 70;
+    printf("%s\n", "[Turn 1]");
+    printf("%s\n", action);
+    printf("%d\n", boss_hp);
+    action = "Warden slams the ground";
+    hp = 25;
+    printf("%s\n", "[Turn 2]");
+    printf("%s\n", action);
+    printf("%d\n", hp);
+    action = "Drinks a flask";
+    flasks = 2;
+    hp = max_hp;
+    printf("%s\n", "[Turn 3]");
+    printf("%s\n", action);
+    printf("%d\n", hp);
+    printf("%d\n", flasks);
+    action = "Final strike";
+    boss_hp = 0;
+    printf("%s\n", "[Turn 4]");
+    printf("%s\n", action);
+    printf("%d\n", boss_hp);
+    printf("%s\n", "=== VICTORY ===");
+    printf("%s\n", hero);
+    printf("%s\n", "stands alone.");
+    return 0;
+}
+```
+
+</details>
+
 ---
 
 ## Architecture
 
-Vard is built as a clean, multi-stage pipeline with zero external parser generators.
+Vard is built as a clean, multi-stage pipeline with zero external
+parser generators.
 
 <p align="center"><img src="assets/pipeline.svg" alt="Pipeline: 1_Chopper → 2_Objects → 3_Rules → 4_CWriter" width="800" /></p>
 
-| Stage | Module | Status | What it does |
+| Stage | Module | Status | Job |
 | :--- | :--- | :---: | :--- |
-| **1** | `1_Chopper` | Done | Scans source into typed tokens (`Word`, `Number`, `Range`, `String`, `Symbol`, `Eof`) with line tracking and `//` comment stripping. |
-| **2** | `2_Objects` | In Progress | Parses tokens into AST objects: variable declarations (with `mut` and ranges like `int[0..100]`), assignments (`hp = 50;`) and `print(...)`. |
-| **3** | `3_Rules` | Planned | Enforces types, mutability, declared-before-use, and range bounds. |
-| **4** | `4_CWriter` | Working | Turns the AST into C (`int`, `string` → `const char*`, assignments, `print` → `printf`). |
+| **1** | `1_Chopper` | Done | Text → tokens |
+| **2** | `2_Objects` | In Progress | Tokens → AST |
+| **3** | `3_Rules` | Planned | Types, `mut`, ranges |
+| **4** | `4_CWriter` | Working | AST → C |
+
+- **Chopper** reads words, numbers, `..`, strings and symbols, and skips
+  `//` comments. Every token keeps its line number.
+- **Objects** understands declarations (`mut`, `int[0..100]`), assignments
+  (`hp = 50;`) and `print(...)`.
+- **Rules** will check types, `mut`, declared-before-use and range bounds.
+- **CWriter** turns `int` / `string` / assignments / `print` into C.
 
 Bad Vard code stops the pipeline with a `CompileError` that names the line:
 ```text
@@ -157,7 +271,8 @@ Error: Line 1: Unknown variable 'nope'
 
 ## Quick Start
 
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/) and `gcc` on your `PATH`.
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/) and `gcc` on
+your `PATH`.
 
 ```bash
 git clone https://github.com/lyx0z/Vard.git
@@ -165,7 +280,9 @@ cd Vard
 dotnet run --project src/Vard -- run examples/hello.vrd
 ```
 
-Usage: `vard run <file.vrd>`. It compiles the file to a temporary C program, builds it with `gcc`, runs it, and returns the program's exit code.
+Usage: `vard run <file.vrd>`. It compiles the file to a temporary C
+program, builds it with `gcc`, runs it, and returns the program's exit
+code.
 
 ---
 
@@ -180,7 +297,7 @@ Vard/
 │   ├── 4_CWriter/       # C code generator (CodeWriter)
 │   ├── CompileError.cs  # Error type for bad Vard code
 │   └── Program.cs       # CLI: `vard run`, calls gcc
-├── examples/            # Sample .vrd programs
+├── examples/            # Sample .vrd programs (+ combat.c output)
 ├── docs/SPEC.md         # Language spec & roadmap
 ├── assets/              # Logo & README images
 └── CLAUDE.md            # Code style & review guidelines
@@ -190,9 +307,14 @@ Vard/
 
 ## How I Use AI
 
-I'm building Vard to learn C# and how compilers work, so I write the compiler myself. I use [Claude](https://claude.ai) mainly as a code reviewer and mentor. It reviews my changes, explains concepts, and points out bugs (the review rules are in [`CLAUDE.md`](CLAUDE.md)).
+I'm building Vard to learn C# and how compilers work, so I write the
+compiler myself. I use [Claude](https://claude.ai) mainly as a code
+reviewer and mentor. It reviews my changes, explains concepts, and points
+out bugs (the review rules are in [`CLAUDE.md`](CLAUDE.md)).
 
-Claude also wrote a few pieces from my specs: the `gcc` runner in `Program.cs`, the first version of `CodeWriter`, and some small parser helpers.
+Claude also wrote a few pieces from my specs: the `gcc` runner in
+`Program.cs`, the first version of `CodeWriter`, and some small parser
+helpers.
 
 ---
 

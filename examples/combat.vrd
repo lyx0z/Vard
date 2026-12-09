@@ -15,9 +15,9 @@ mut int[0..3] flasks = max_flasks;
 mut string action = "Draws sword";
 
 print("
-  +-----------------------+
-  |   BOSS  ENCOUNTER     |
-  +-----------------------+");
++--------------+
+|  BOSS FIGHT  |
++--------------+");
 print(hero);
 print("vs");
 print(boss);
