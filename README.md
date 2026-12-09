@@ -1,13 +1,8 @@
 <div align="center">
 
-```text
-██╗   ██╗ █████╗ ██████╗ ██████╗ 
-██║   ██║██╔══██╗██╔══██╗██╔══██╗
-██║   ██║███████║██████╔╝██║  ██║
-╚██╗ ██╔╝██╔══██║██╔══██╗██║  ██║
- ╚████╔╝ ██║  ██║██║  ██║██████╔╝
-  ╚═══╝  ╚═╝  ╚═╝╚═╝  ╚═╝╚═════╝ 
-```
+<img src="assets/logo.png" alt="Vard Logo" width="160" />
+
+# Vard
 
 **A custom programming language & compiler written from scratch in C# (.NET 10).**  
 *Explicit mutability. Built-in ranged types. Zero boilerplate.*
@@ -17,6 +12,7 @@
 ![Status](https://img.shields.io/badge/Status-In_Progress-000000?style=for-the-badge)
 
 </div>
+
 
 ---
 
