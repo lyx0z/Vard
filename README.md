@@ -28,7 +28,12 @@ mut int[0..100] hp = 100;
 mut string name = "Nikita";
 ```
 
-Running `TextChopper` on `Examples/hello.vrd`:
+Running `TextChopper` on current `Examples/hello.vrd`:
+```text
+mut int[0..100] hp = 100;
+mut string name = "Hello World!";
+// COMMENT
+```
 
 ```text
 Token { Type = Word,   Text = mut,    Line = 2 }
