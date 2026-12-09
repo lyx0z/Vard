@@ -56,11 +56,36 @@ public class ObjectParser(List<Token> tokens)
         }
 
         var typeToken = Expect(TokenType.Word);
+        TypeRange? Range = null;
+        if (Current is { Type: TokenType.Symbol, Text: "[" })
+        {
+            Advance();
+            var minToken = Expect(TokenType.Number);
+            Expect(TokenType.Range);
+            var maxToken = Expect(TokenType.Number);
+            Expect(TokenType.Symbol, "]");
+
+            var min = int.Parse(minToken.Text);
+            var max = int.Parse(maxToken.Text);
+            Range = new TypeRange(min, max);
+        }
+
         var nameToken = Expect(TokenType.Word);
         Expect(TokenType.Symbol, "=");
         var value = ParsePrimary();
         Expect(TokenType.Symbol, ";");
 
-        return new VariableStmt(isMutable, typeToken.Text, nameToken.Text, value, typeToken.Line);
+        return new VariableStmt(Range, isMutable, typeToken.Text, nameToken.Text, value, typeToken.Line);
+    }
+
+    public List<Stmt> ParseProgram()
+    {
+        var list = new List<Stmt>();
+        while (Current.Type != TokenType.Eof)
+        {
+            list.Add(ParseVariable());
+        }
+
+        return list;
     }
 }
