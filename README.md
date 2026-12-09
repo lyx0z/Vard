@@ -72,9 +72,9 @@ Vard is built as a clean, multi-stage pipeline with zero external parser generat
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/).
 
 ```bash
-git clone [https://github.com/lyx0z/Vard.git](https://github.com/lyx0z/Vard.git)
+git clone https://github.com/lyx0z/Vard.git
 cd Vard
-dotnet run
+dotnet run --project src/Vard
 ```
 
 ---
@@ -83,9 +83,15 @@ dotnet run
 
 ```text
 Vard/
-├── 1_Chopper/    # Lexer (TextChopper, Token, TokenType)
-├── 2_Objects/    # Parser & AST nodes
-├── Examples/     # Sample .vrd programs
-├── Program.cs    # Entry point
-└── CLAUDE.md     # Code style & review guidelines
+├── src/Vard/
+│   ├── 1_Chopper/       # Lexer (TextChopper, Token, TokenType)
+│   ├── 2_Objects/       # Parser & AST nodes
+│   ├── 3_Rules/         # Validator (not started)
+│   ├── 4_CWriter/       # Backend (not started)
+│   ├── CompileError.cs  # Error type for bad Vard code
+│   └── Program.cs       # Entry point
+├── Examples/            # Sample .vrd programs
+├── docs/SPEC.md         # Language spec & roadmap
+├── assets/              # Logo & README images
+└── CLAUDE.md            # Code style & review guidelines
 ```
