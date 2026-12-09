@@ -307,14 +307,32 @@ Vard/
 
 ## How I Use AI
 
-I'm building Vard to learn C# and how compilers work, so I write the
-compiler myself. I use [Claude](https://claude.ai) mainly as a code
-reviewer and mentor. It reviews my changes, explains concepts, and points
-out bugs (the review rules are in [`CLAUDE.md`](CLAUDE.md)).
+I'm building Vard to learn C# and how compilers work. I use
+[Claude](https://claude.ai) as a reviewer, a mentor, and for the parts that
+are still above my level. Here's an honest split:
 
-Claude also wrote a few pieces from my specs: the `gcc` runner in
-`Program.cs`, the first version of `CodeWriter`, and some small parser
-helpers.
+**I wrote:**
+
+- The language design: syntax, `mut`, ranged types, `except` / `only`
+  ([`SPEC.md`](docs/SPEC.md))
+- `1_Chopper`: the lexer, almost all of it
+- `2_Objects`: most of the parser and AST (declarations, ranges, `print`,
+  `ParseProgram`)
+- The specs for the pieces Claude built
+
+**Claude wrote:**
+
+- `4_CWriter/CodeWriter.cs`: the whole C code generator
+- `Program.cs`: the `vard run` CLI and the `gcc` runner
+- `CompileError.cs`, plus parser helpers (`Peek`, `ParseAssign`,
+  `ParseStatement`, `ParseInt`) and `Eof` handling
+- Most of this README, the SVG art and `lang_bar.py`
+- Project structure and git cleanup
+
+Roughly, the front end (lexer and parser) is mostly mine. The back end
+(C output and CLI) is mostly Claude's. Claude also reviews every PR (rules
+in [`CLAUDE.md`](CLAUDE.md)) and explains anything it writes, so I can
+learn from it.
 
 ---
 
