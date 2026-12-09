@@ -21,17 +21,12 @@
 ## Syntax Preview
 
 ```text
-// Explicit mutability & native ranged types
-mut int[0..100] hp = 100;
-mut string name = "Nikita";
-```
-
-Running `TextChopper` on current `Examples/hello.vrd`:
-```text
 mut int[0..100] hp = 100;
 mut string name = "Hello World!";
 // COMMENT
 ```
+
+Running `TextChopper` on current `Examples/hello.vrd`:
 
 ```text
 Token { Type = Word,   Text = mut,    Line = 2 }
