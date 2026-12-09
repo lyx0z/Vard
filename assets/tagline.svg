@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="44" viewBox="0 0 800 44" role="img" aria-label="Explicit mutability. Built-in ranged types. Zero boilerplate. Written from scratch in C#.">
+  <style>
+    text { font: 600 20px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; dominant-baseline: central; }
+    .t { fill: #710087; }
+    .p { fill: #F24E1E; }
+    .cur { fill: #F24E1E; }
+    @media (prefers-color-scheme: dark) { .t { fill: #d58cff; } }
+  </style>
+  <clipPath id="c0"><rect x="290.0" y="0" height="44" width="0">
+    <animate attributeName="width" dur="14.0s" repeatCount="indefinite" keyTimes="0.0000;0.0050;0.0950;0.1950;0.2400;1.0000" values="0;0;240;240;0;0"/></rect></clipPath>
+  <g clip-path="url(#c0)"><text x="290.0" y="22.0" textLength="240" lengthAdjust="spacingAndGlyphs" class="t">Explicit mutability.</text></g>
+  <g opacity="0"><animate attributeName="opacity" dur="14.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0050;0.2400" values="0;1;0"/>
+    <text x="268.0" y="22.0" class="p">›</text>
+    <rect y="11.0" width="2.5" height="22" class="cur">
+      <animate attributeName="x" dur="14.0s" repeatCount="indefinite" keyTimes="0.0000;0.0050;0.0950;0.1950;0.2400;1.0000" values="290.0;290.0;533.0;533.0;290.0;290.0"/>
+      <animate attributeName="opacity" dur="1s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5" values="1;0"/>
+    </rect></g>
+  <clipPath id="c1"><rect x="278.0" y="0" height="44" width="0">
+    <animate attributeName="width" dur="14.0s" repeatCount="indefinite" keyTimes="0.0000;0.2550;0.3450;0.4450;0.4900;1.0000" values="0;0;264;264;0;0"/></rect></clipPath>
+  <g clip-path="url(#c1)"><text x="278.0" y="22.0" textLength="264" lengthAdjust="spacingAndGlyphs" class="t">Built-in ranged types.</text></g>
+  <g opacity="0"><animate attributeName="opacity" dur="14.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.2550;0.4900" values="0;1;0"/>
+    <text x="256.0" y="22.0" class="p">›</text>
+    <rect y="11.0" width="2.5" height="22" class="cur">
+      <animate attributeName="x" dur="14.0s" repeatCount="indefinite" keyTimes="0.0000;0.2550;0.3450;0.4450;0.4900;1.0000" values="278.0;278.0;545.0;545.0;278.0;278.0"/>
+      <animate attributeName="opacity" dur="1s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5" values="1;0"/>
+    </rect></g>
+  <clipPath id="c2"><rect x="308.0" y="0" height="44" width="0">
+    <animate attributeName="width" dur="14.0s" repeatCount="indefinite" keyTimes="0.0000;0.5050;0.5950;0.6950;0.7400;1.0000" values="0;0;204;204;0;0"/></rect></clipPath>
+  <g clip-path="url(#c2)"><text x="308.0" y="22.0" textLength="204" lengthAdjust="spacingAndGlyphs" class="t">Zero boilerplate.</text></g>
+  <g opacity="0"><animate attributeName="opacity" dur="14.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5050;0.7400" values="0;1;0"/>
+    <text x="286.0" y="22.0" class="p">›</text>
+    <rect y="11.0" width="2.5" height="22" class="cur">
+      <animate attributeName="x" dur="14.0s" repeatCount="indefinite" keyTimes="0.0000;0.5050;0.5950;0.6950;0.7400;1.0000" values="308.0;308.0;515.0;515.0;308.0;308.0"/>
+      <animate attributeName="opacity" dur="1s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5" values="1;0"/>
+    </rect></g>
+  <clipPath id="c3"><rect x="248.0" y="0" height="44" width="0">
+    <animate attributeName="width" dur="14.0s" repeatCount="indefinite" keyTimes="0.0000;0.7550;0.8450;0.9450;0.9900;1.0000" values="0;0;324;324;0;0"/></rect></clipPath>
+  <g clip-path="url(#c3)"><text x="248.0" y="22.0" textLength="324" lengthAdjust="spacingAndGlyphs" class="t">Written from scratch in C#.</text></g>
+  <g opacity="0"><animate attributeName="opacity" dur="14.0s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.7550;0.9900" values="0;1;0"/>
+    <text x="226.0" y="22.0" class="p">›</text>
+    <rect y="11.0" width="2.5" height="22" class="cur">
+      <animate attributeName="x" dur="14.0s" repeatCount="indefinite" keyTimes="0.0000;0.7550;0.8450;0.9450;0.9900;1.0000" values="248.0;248.0;575.0;575.0;248.0;248.0"/>
+      <animate attributeName="opacity" dur="1s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5" values="1;0"/>
+    </rect></g>
+</svg>

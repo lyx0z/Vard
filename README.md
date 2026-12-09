@@ -4,8 +4,9 @@
 
 # Vard
 
-**A custom programming language & compiler written from scratch in C# (.NET 10).**  
-*Explicit mutability. Built-in ranged types. Zero boilerplate.*
+**A custom programming language & compiler written from scratch in C# (.NET 10).**
+
+<img src="assets/tagline.svg" alt="Explicit mutability. Built-in ranged types. Zero boilerplate." width="800" />
 
 ![.NET 10](https://img.shields.io/badge/.NET-10-000000?style=for-the-badge&logo=dotnet&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-Compiler-000000?style=for-the-badge&logo=csharp&logoColor=white)
@@ -20,11 +21,31 @@
 
 ## Syntax Preview
 
-```text
+<table>
+<tr><th>Vard <code>.vrd</code></th><th>C output <sub>(planned)</sub></th></tr>
+<tr>
+<td>
+
+```cs
 mut int[0..100] hp = 100;
-mut string name = "Hello World!";
-// COMMENT
+string name = "Vard";
+
+hp = 250; // compile error: out of range
 ```
+
+</td>
+<td>
+
+```c
+int hp = 100;          /* bounds: 0..100 */
+const char* name = "Vard";
+
+/* rejected by 3_Rules before codegen */
+```
+
+</td>
+</tr>
+</table>
 
 Running `TextChopper` on current `Examples/hello.vrd`:
 
@@ -48,17 +69,24 @@ Token { Type = Symbol, Text = ;,      Line = 2 }
 
 Vard is built as a clean, multi-stage pipeline with zero external parser generators.
 
-```text
-.vrd source ──▶ [ 1_Chopper ] ──▶ [ 2_Objects ] ──▶ [ Validator ] ──▶ [ Backend ]
-                   (Lexer)           (Parser)        (Semantics)       (Codegen)
-```
+<p align="center"><img src="assets/pipeline.svg" alt="Pipeline: 1_Chopper → 2_Objects → 3_Rules → 4_CWriter" width="800" /></p>
 
 | Stage | Module | Status | What it does |
 | :--- | :--- | :---: | :--- |
 | **1** | `1_Chopper` | Done | Scans source into typed tokens (`Word`, `Number`, `Range`, `String`, `Symbol`) with line tracking and `//` comment stripping. |
 | **2** | `2_Objects` | In Progress | Turns flat token streams into structured syntax objects (AST). |
-| **3** | `Validator` | Planned | Enforces types, mutability, and compile-time/runtime range bounds (`int[0..100]`). |
-| **4** | `Backend` | Planned | Executes or compiles Vard programs. |
+| **3** | `3_Rules` | Planned | Enforces types, mutability, and compile-time/runtime range bounds (`int[0..100]`). |
+| **4** | `4_CWriter` | Planned | Emits C code from the validated AST. |
+
+### Roadmap
+
+- [x] Lexer: words, numbers, ranges, strings, symbols, comments
+- [ ] Parser: variable declarations → AST
+- [ ] Parser: functions, `except[...]` / `only[...]` visibility
+- [ ] Rules: mutability + type checks
+- [ ] Rules: range bounds (`int[0..100]`)
+- [ ] CWriter: emit C, compile with `gcc` / `clang`
+- [ ] Self-hosting: rewrite the compiler in Vard
 
 ---
 
@@ -67,7 +95,7 @@ Vard is built as a clean, multi-stage pipeline with zero external parser generat
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/).
 
 ```bash
-git clone [https://github.com/lyx0z/Vard.git](https://github.com/lyx0z/Vard.git)
+git clone https://github.com/lyx0z/Vard.git
 cd Vard
 dotnet run
 ```
@@ -80,6 +108,9 @@ dotnet run
 Vard/
 ├── 1_Chopper/    # Lexer (TextChopper, Token, TokenType)
 ├── 2_Objects/    # Parser & AST nodes
+├── 3_Rules/      # Semantic checks (planned)
+├── 4_CWriter/    # C code generator (planned)
+├── assets/       # Logo & README graphics
 ├── Examples/     # Sample .vrd programs
 ├── Program.cs    # Entry point
 └── CLAUDE.md     # Code style & review guidelines
