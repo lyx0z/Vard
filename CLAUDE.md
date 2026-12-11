@@ -2,14 +2,14 @@
 
 ## Project Overview
 Vard is a custom programming language compiler written from scratch in modern C# (.NET 10).
-- **Pipeline:** `1_Chopper` (lexer) -> `2_Objects` (parser/AST) -> `3_Rules` (checks, planned) -> `4_CWriter` (C output) -> `gcc`.
+- **Pipeline:** `1_Chopper` (lexer) -> `2_Objects` (parser/AST) -> `3_Rules` (checks, in progress) -> `4_CWriter` (C output) -> `gcc`.
 - **Run:** `dotnet run --project src/Vard -- run examples/hello.vrd`
 - **Goal:** A clean, working compiler while leveling up practical C# and software architecture skills.
 - **Philosophy:** Simple, readable, and idiomatic code over premature optimization or enterprise over-engineering.
 
 ## Who Wrote What
 The owner is learning. Keep credit honest.
-- **Owner:** language design, `SPEC.md`, `1_Chopper`, most of `2_Objects`.
+- **Owner:** language design, `SPEC.md`, `1_Chopper`, most of `2_Objects`, `3_Rules` + its tests.
 - **Claude:** `4_CWriter`, `Program.cs` (CLI + gcc runner), `CompileError.cs`, parser helpers (`Peek`, `ParseAssign`, `ParseStatement`, `ParseInt`), most of the README art and text.
 - When Claude writes a meaningful piece of code, update this list and the "How I Use AI" section in `README.md`.
 

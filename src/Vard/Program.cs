@@ -4,6 +4,7 @@ using Vard;
 using Vard.Chopper;
 using Vard.Objects;
 using Vard.CWriter;
+using Vard.Rules;
 
 if (args is not ["run", var path])
 {
@@ -20,6 +21,8 @@ try
     var tokens = TextChopper.Chop(code);
     var parser = new ObjectParser(tokens);
     var program = parser.ParseProgram();
+
+    new RuleChecker().Check(program);
 
     File.WriteAllText(tempC, CodeWriter.Write(program));
 
