@@ -9,4 +9,5 @@
     <File Path="examples/hello.vrd" />
   </Folder>
   <Project Path="src/Vard/Vard.csproj" />
+  <Project Path="Vard.Tests/Vard.Tests.csproj" />
 </Solution>
