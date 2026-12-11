@@ -67,7 +67,7 @@ interpolation and inline `test` blocks. See [`SPEC.md`](docs/SPEC.md).
 mut int[0..100] hp = 100;
 string name = "Vard";
 
-hp = 250; // error (once 3_Rules lands)
+hp = 250; // error: out of range [0..100]
 ```
 
 </td>
@@ -77,7 +77,7 @@ hp = 250; // error (once 3_Rules lands)
 int hp = 100;
 const char* name = "Vard";
 
-/* range check: 3_Rules (planned) */
+/* never emitted: 3_Rules stops it */
 ```
 
 </td>
@@ -252,14 +252,15 @@ parser generators.
 | :--- | :--- | :---: | :--- |
 | **1** | `1_Chopper` | Done | Text → tokens |
 | **2** | `2_Objects` | In Progress | Tokens → AST |
-| **3** | `3_Rules` | Planned | Types, `mut`, ranges |
+| **3** | `3_Rules` | In Progress | Types, `mut`, ranges |
 | **4** | `4_CWriter` | Working | AST → C |
 
 - **Chopper** reads words, numbers, `..`, strings and symbols, and skips
   `//` comments. Every token keeps its line number.
 - **Objects** understands declarations (`mut`, `int[0..100]`), assignments
   (`hp = 50;`) and `print(...)`.
-- **Rules** will check types, `mut`, declared-before-use and range bounds.
+- **Rules** checks known types, `mut`, declared-before-use, duplicate
+  names and range bounds (literals and range-into-range copies).
 - **CWriter** turns `int` / `string` / assignments / `print` into C.
 
 Bad Vard code stops the pipeline with a `CompileError` that names the line:
@@ -273,8 +274,9 @@ Error: Line 1: Unknown variable 'nope'
 - [x] Parser: variable declarations, assignments, `print(...)` → AST
 - [ ] Parser: functions, `only[...]` / `except[...]` visibility
 - [ ] Parser: `is` / `and` / `or`, `if`, `while`, `for`, `switch`
-- [ ] Rules: mutability, `freeze` + type checks
-- [ ] Rules: range bounds (`int[0..100]`) and unit tags (`int<hp>`)
+- [x] Rules: mutability, type checks, declared-before-use
+- [x] Rules: range bounds for literals and variable copies (`int[0..100]`)
+- [ ] Rules: `freeze`, unit tags (`int<hp>`), range arithmetic
 - [ ] Enums, multi-return, string interpolation, `watch`, `test`
 - [x] CWriter: emit C, compile with `gcc` (`vard run`)
 - [ ] Self-hosting: rewrite the compiler in Vard
@@ -290,6 +292,7 @@ your `PATH`.
 git clone https://github.com/lyx0z/Vard.git
 cd Vard
 dotnet run --project src/Vard -- run examples/hello.vrd
+dotnet test   # xUnit tests for 3_Rules
 ```
 
 Usage: `vard run <file.vrd>`. It compiles the file to a temporary C
@@ -305,10 +308,11 @@ Vard/
 ├── src/Vard/
 │   ├── 1_Chopper/       # Lexer (TextChopper, Token, TokenType)
 │   ├── 2_Objects/       # Parser & AST nodes
-│   ├── 3_Rules/         # Validator (not started)
+│   ├── 3_Rules/         # Validator (Rules, DeclaredVar)
 │   ├── 4_CWriter/       # C code generator (CodeWriter)
 │   ├── CompileError.cs  # Error type for bad Vard code
 │   └── Program.cs       # CLI: `vard run`, calls gcc
+├── Vard.Tests/          # xUnit tests (RulesTests)
 ├── examples/            # Sample .vrd programs (+ combat.c output)
 ├── docs/SPEC.md         # Language spec & roadmap
 ├── assets/              # Logo & README images
@@ -330,6 +334,7 @@ are still above my level. Here's an honest split:
 - `1_Chopper`: the lexer, almost all of it
 - `2_Objects`: most of the parser and AST (declarations, ranges, `print`,
   `ParseProgram`)
+- `3_Rules`: the validator (types, `mut`, ranges) and its xUnit tests
 - The specs for the pieces Claude built
 
 **Claude wrote:**
@@ -341,7 +346,7 @@ are still above my level. Here's an honest split:
 - Most of this README, the SVG art and `lang_bar.py`
 - Project structure and git cleanup
 
-Roughly, the front end (lexer and parser) is mostly mine. The back end
+Roughly, the front end (lexer, parser, rules) is mostly mine. The back end
 (C output and CLI) is mostly Claude's. Claude also reviews every PR (rules
 in [`CLAUDE.md`](CLAUDE.md)) and explains anything it writes, so I can
 learn from it.

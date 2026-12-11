@@ -230,13 +230,13 @@ if code[i] is '\n' {
 
 1. **`1_Chopper` (Done):** `TextChopper.Chop(string code)` -> `List<Token>` (`Word`, `Number`, `Range`, `String`, `Symbol`, `Eof`) with line numbers, `_` identifiers, `//` comment skipping and errors on unterminated strings.
 2. **`2_Objects` (In Progress):** Parses tokens into AST nodes: declarations, assignments, `print(...)`.
-3. **`3_Rules` (Planned):** Semantic analysis: types, `mut` / `freeze`, range bounds, unit tags, access checks, exhaustive `switch`.
+3. **`3_Rules` (In Progress):** Semantic analysis. Done: known types (`int`, `string`), duplicate names, declared-before-use, `mut` on reassignment, range validity (`min <= max`, ints only), literal range bounds, and range-into-range copies (an unranged int can't go into a ranged one). Planned: `freeze`, range arithmetic, unit tags, access checks, exhaustive `switch`.
 4. **`4_CWriter` (Working):** Emits C, which `gcc` compiles and `vard run` executes.
 
 ---
 
 ## Open Questions
-Decisions to make before `3_Rules` is built:
+Decisions still open while `3_Rules` grows:
 - **`..` inclusive or exclusive?** `int[0..100]` includes 100, but
   `for i in 0..10` and `code[start..i]` usually stop before the end.
 - **Chained `or`:** does `if hp is 0 or found` mean `hp is 0 or hp is found`,
