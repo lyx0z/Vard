@@ -2,8 +2,8 @@ using System.ComponentModel;
 using System.Diagnostics;
 using Vard;
 using Vard.Chopper;
-using Vard.CWriter;
 using Vard.Objects;
+using Vard.CWriter;
 using Vard.Rules;
 
 if (args is not ["run", var path])
@@ -22,8 +22,7 @@ try
     var parser = new ObjectParser(tokens);
     var program = parser.ParseProgram();
 
-    var rules = new Rules();
-    rules.NameMap(program);
+    new RuleChecker().Check(program);
 
     File.WriteAllText(tempC, CodeWriter.Write(program));
 
@@ -31,7 +30,7 @@ try
     {
         ArgumentList = { tempC, "-o", tempBin },
         UseShellExecute = false,
-        RedirectStandardError = true,
+        RedirectStandardError = true
     };
     using (var gcc = Process.Start(gccInfo)!)
     {

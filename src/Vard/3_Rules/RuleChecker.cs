@@ -2,11 +2,11 @@ using Vard.Objects;
 
 namespace Vard.Rules;
 
-public class Rules
+public class RuleChecker
 {
-    private Dictionary<string, DeclaredVar> _vars = new();
+    private readonly Dictionary<string, DeclaredVar> _vars = new();
 
-    public void NameMap(List<Stmt> list)
+    public void Check(List<Stmt> list)
     {
         foreach (var i in list)
         {
@@ -18,7 +18,7 @@ public class Rules
                         throw new CompileError($"Variable '{v.Name}' is already declared", v.Line);
                     }
 
-                    if (v.TypeName != "string" && v.TypeName != "int")
+                    if (v.TypeName is not ("int" or "string"))
                     {
                         throw new CompileError($"Unknown type '{v.TypeName}'", v.Line);
                     }

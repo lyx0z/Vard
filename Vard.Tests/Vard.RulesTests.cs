@@ -12,8 +12,7 @@ public class RulesTests
         var tokens = TextChopper.Chop(code);
         var parser = new ObjectParser(tokens);
         var program = parser.ParseProgram();
-        var rules = new Rules.Rules();
-        rules.NameMap(program);
+        new RuleChecker().Check(program);
     }
 
     [Fact]
@@ -111,6 +110,18 @@ public class RulesTests
 
         var ex = Assert.Throws<CompileError>(() => Check(code));
         Assert.Contains("Cannot reassign immutable variable 'hp'", ex.Message);
+    }
+
+    [Fact]
+    public void ReassignOutOfRangeLiteral_Throws()
+    {
+        var code = """
+            mut int[0..10] x = 1;
+            x = 99;
+            """;
+
+        var ex = Assert.Throws<CompileError>(() => Check(code));
+        Assert.Contains("Value 99 is out of range [0..10]", ex.Message);
     }
 
     [Fact]

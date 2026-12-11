@@ -308,7 +308,7 @@ Vard/
 ├── src/Vard/
 │   ├── 1_Chopper/       # Lexer (TextChopper, Token, TokenType)
 │   ├── 2_Objects/       # Parser & AST nodes
-│   ├── 3_Rules/         # Validator (Rules, DeclaredVar)
+│   ├── 3_Rules/         # Validator (RuleChecker, DeclaredVar)
 │   ├── 4_CWriter/       # C code generator (CodeWriter)
 │   ├── CompileError.cs  # Error type for bad Vard code
 │   └── Program.cs       # CLI: `vard run`, calls gcc
