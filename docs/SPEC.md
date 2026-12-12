@@ -39,6 +39,19 @@ int[0..9] index = 3;
 int[0..100] wide = index; // ok: 0..9 fits inside 0..100
 ```
 
+### Range Operators (`..` and `..<`)
+One bracketed range syntax works everywhere: types, loops, array indexing and
+slicing.
+- `..` is **inclusive**: `[0..4]` is 0, 1, 2, 3, 4.
+- `..<` is **exclusive** at the top: `[0..<4]` is 0, 1, 2, 3. Use it with
+  lengths to avoid off-by-one bugs. In a type, `int[0..<10]` means `int[0..9]`.
+
+```vard
+int[1..6] dice = 4;               // 1 to 6, both included
+for i in [0..<names.length] { }   // stops before length
+string head = code[0..<3];        // first 3 chars
+```
+
 ### Unit-Tagged Integers (`int<unit>`)
 A unit tag stops you from mixing integers that mean different things.
 
@@ -69,7 +82,8 @@ except[] int max_hp = 100;                // public: every file
 
 ### Word Operators (`is`, `is not`, `and`, `or`)
 `=` is only for assignment. Equality and boolean logic use words, and `is`
-supports chained value checks.
+supports chained value checks. Ordering comparisons keep their symbols:
+`<`, `>`, `<=`, `>=`.
 
 ```vard
 if status is "Dead" or "Stunned" {
@@ -78,6 +92,10 @@ if status is "Dead" or "Stunned" {
 
 if found and hp is not 0 {
     print("Ready");
+}
+
+if hp > 0 and hp <= 20 {
+    print("Low HP");
 }
 ```
 
@@ -97,11 +115,20 @@ while hp is not 0 {
 ```
 
 ### Range `for` Loops
-`for` iterates directly over a `..` range.
+`for` iterates over a bracketed range. The loop variable gets the range as its
+type, so `i` below is `int[0..4]`. That lets the compiler prove array indexing
+is in bounds (see Fixed-Size Arrays). Leave out the variable for a plain repeat
+loop.
 
 ```vard
-for i in 0..10 {
+for i in [0..4] {                  // i is int[0..4]
     print(i);
+}
+
+for i in [0..<tokens.length] { ... } // exclusive end
+
+for [1..3] {                       // no variable: runs 3 times
+    print("Hit!");
 }
 ```
 
@@ -186,11 +213,35 @@ test "combat math" {
 
 ---
 
-## 4. Structs, Lists & Strings
+## 4. Collections & Structs
 
-### Structs & Lists
-Plain data types, constructed without `new`, plus angle-bracket generic
-lists (`List<T>`).
+Vard has no OOP: no classes, interfaces or inheritance. Data is plain arrays,
+lists, structs and (later) hash tables.
+
+### Fixed-Size Arrays
+Arrays have a fixed length and compile to plain stack-allocated C arrays.
+Element types can be ranged. The length is known at compile time, so indexing
+with a ranged int that fits is proven safe before the program runs.
+
+```vard
+int[0..100][] scores = [10, 85, 92, 40];  // length 4
+
+for i in [0..<scores.length] {
+    print(scores[i]);   // ok: i is int[0..3], scores has 4 slots
+}
+
+int[0..9] slot = 7;
+print(scores[slot]);    // error: slot can be up to 9, scores has 4 slots
+```
+
+### Growable Lists (`List<T>`)
+Lists grow at runtime. In C each list is a small struct (`data`, `length`,
+`capacity`) plus helpers like `add(x)`. A list's length is only known at
+runtime, so list indexing can't be proven at compile time.
+
+### Plain Structs
+Structs group data, with no methods or inheritance. They are constructed
+without `new` and work with collections and pipelines (`it.hp`).
 
 ```vard
 enum TokenType { Word, Number, Range, String, Symbol }
@@ -205,13 +256,25 @@ mut List<Token> tokens = [];
 tokens.add(Token(TokenType.Range, "..", 2));
 ```
 
+### Dictionaries & HashSets (later)
+Built on a small C hash-table helper. `HashSet<T>` reuses the same table with
+no values. Syntax sketch, not final:
+
+```vard
+mut Dictionary<string, int> stock = [];
+stock["potion"] = 3;
+
+mut HashSet<string> seen = [];
+seen.add("Kael");
+```
+
 ### Strings, Chars & Slicing
 - `string` uses double quotes (`"abc"`), `char` uses single quotes (`'a'`).
-- `..` is reused for slicing; `.length` and `[i]` for indexing.
+- Ranges are reused for slicing (`[start..<end]`); `.length` and `[i]` for indexing.
 
 ```vard
 char quote = '"';
-string slice = code[start..i];
+string slice = code[start..<i];
 int len = code.length;
 
 if code[i] is '\n' {
@@ -221,7 +284,52 @@ if code[i] is '\n' {
 
 ---
 
-## 5. Compiler Pipeline
+## 5. Pipelines (`->` and `it`)
+
+LINQ-style queries over arrays and lists. Stages chain with `->`, and `it` is
+the current element, so there is no lambda syntax.
+
+```vard
+int passed = scores -> where(it > 50) -> count();
+int total  = prices -> select(it * 2) -> sum();
+bool wiped = players -> all(it.hp is 0);
+```
+
+### Loop Fusion
+The compiler fuses the whole pipeline into one plain C `for` loop. No
+closures, no function pointers, no lazy iterator objects.
+
+```c
+// int total = prices -> where(it > 10) -> select(it * 2) -> sum();
+int total = 0;
+for (int _i = 0; _i < prices_len; _i++) {
+    int _v0 = prices[_i];
+    if (!(_v0 > 10)) continue;
+    int _v1 = _v0 * 2;
+    total += _v1;
+}
+```
+
+### Stages
+- **Intermediate (v1):** `where(...)`, `select(...)`, `take(n)`, `skip(n)`
+- **Terminal (v1):** `sum()`, `count()`, `any(...)`, `all(...)`, `first()`,
+  `min()`, `max()`. None of them need an output array or `malloc`.
+- **Later:** `toList()`, `sort()`, `distinct()`
+
+In v1 every pipeline ends with a terminal stage.
+
+### Pipeline Rules
+- Stages only take pure expressions: no `print`, no assignments.
+- Stages are inline only. They can't be stored in a variable or passed
+  around as standalone lambdas.
+- Each stage's `it` gets a fresh C name (`_v0`, `_v1`), so it never shadows
+  an outer variable.
+- **Range narrowing (future):** `where(it > 10)` on `int[0..100]` elements
+  gives `int[11..100]` elements.
+
+---
+
+## 6. Compiler Pipeline
 
 ```text
 .vrd ──▶ [ 1_Chopper ] ──▶ [ 2_Objects ] ──▶ [ 3_Rules ] ──▶ [ 4_CWriter ] ──▶ gcc
@@ -235,10 +343,25 @@ if code[i] is '\n' {
 
 ---
 
+## Milestones
+1. Expressions + `if` / `for` loops (with `..` and `..<`)
+2. Fixed-size arrays (compile-time index checks)
+3. Growable lists
+4. `->` pipelines (terminal stages first)
+5. Plain structs
+6. Dictionaries & HashSets
+
+---
+
 ## Open Questions
 Decisions still open while `3_Rules` grows:
-- **`..` inclusive or exclusive?** `int[0..100]` includes 100, but
-  `for i in 0..10` and `code[start..i]` usually stop before the end.
+- **`->` does three jobs:** `switch` branches, `watch` actions and
+  pipelines. `watch scores -> any(it is 0) -> print("x")` is ambiguous: is
+  `print` the action or another stage?
+- **Empty collections:** what do `first()`, `min()` and `max()` return on an
+  empty array or list?
+- **Unprovable indexes:** indexing an array with an unranged int, or any
+  list: compile error, runtime check, or both?
 - **Chained `or`:** does `if hp is 0 or found` mean `hp is 0 or hp is found`,
   or `(hp is 0) or found`?
 - **Range arithmetic:** `hp - dmg` can leave `int[0..100]`. Compile error,
@@ -255,7 +378,7 @@ Minimum features Vard needs before rewriting `1_Chopper` & `2_Objects` in `.vrd`
 - [ ] `mut` vs immutable bindings
 - [ ] `enum` and `struct` definitions + field access (`tok.line`)
 - [ ] `List<T>` with `.add()`, `[i]` indexing, and `.length`
-- [ ] `string` indexing (`code[i]`), slicing (`code[start..i]`), and `.length`
+- [ ] `string` indexing (`code[i]`), slicing (`code[start..<i]`), and `.length`
 - [ ] Functions with `only[...]` / `except[...]`, comma-separated parameters, `return`
-- [ ] `is` / `and` / `or`, `if / else`, `while`, and `for ..` loops
+- [ ] `is` / `and` / `or`, `if / else`, `while`, and `for i in [..]` loops
 - [ ] Basic stdlib hooks: `read_file(path)` and `print(text)`

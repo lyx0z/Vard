@@ -23,10 +23,20 @@
 
 ## Features
 
-**Ranged types.** Bounds live in the type itself. No manual clamping.
+**Ranges everywhere.** Bounds live in the type itself. No manual clamping.
+The same `[..]` drives loops and array indexes, so the compiler can prove
+`scores[i]` is in bounds. `..` is inclusive, `..<` stops before the end.
 
 ```cs
 mut int[0..100] hp = 100;
+for i in [0..<scores.length] { print(scores[i]); }
+```
+
+**Pipelines.** LINQ-style queries with `->` and `it`, fused into one plain
+C loop at compile time. No closures, no allocations.
+
+```cs
+int passed = scores -> where(it > 50) -> count();
 ```
 
 **Explicit mutability.** Everything is immutable unless you say `mut`.
@@ -50,9 +60,10 @@ except[] void Main() { }
 if status is "Dead" or "Stunned" { }
 ```
 
-**Planned for v1:** `freeze`, unit-tagged ints (`int<hp>`), exhaustive
-`enum`s, arrow `switch`, multi-return, `watch` triggers, string
-interpolation and inline `test` blocks. See [`SPEC.md`](docs/SPEC.md).
+**Planned for v1:** fixed-size arrays, growable lists, plain structs (no
+classes), `freeze`, unit-tagged ints (`int<hp>`), exhaustive `enum`s, arrow
+`switch`, multi-return, `watch` triggers, string interpolation and inline
+`test` blocks. Dictionaries and HashSets come later. See [`SPEC.md`](docs/SPEC.md).
 
 ---
 
@@ -273,7 +284,13 @@ Error: Line 1: Unknown variable 'nope'
 - [x] Lexer: words, numbers, ranges, strings, symbols, comments
 - [x] Parser: variable declarations, assignments, `print(...)` → AST
 - [ ] Parser: functions, `only[...]` / `except[...]` visibility
-- [ ] Parser: `is` / `and` / `or`, `if`, `while`, `for`, `switch`
+- [ ] Expressions, `is` / `and` / `or`, `if`, `while`, `switch`
+- [ ] `for` loops over `[..]` and `[..<]`, typed loop variables
+- [ ] Fixed-size arrays with compile-time index checks
+- [ ] Growable lists (`List<T>`)
+- [ ] `->` pipelines fused into one C loop (terminal stages first)
+- [ ] Plain structs
+- [ ] Dictionaries & HashSets
 - [x] Rules: mutability, type checks, declared-before-use
 - [x] Rules: range bounds for literals and variable copies (`int[0..100]`)
 - [ ] Rules: `freeze`, unit tags (`int<hp>`), range arithmetic
