@@ -259,12 +259,14 @@ parser generators.
 
 <p align="center"><img src="assets/pipeline.svg" alt="Pipeline: 1_Chopper → 2_Objects → 3_Rules → 4_CWriter" width="800" /></p>
 
-| Stage | Module | Status | Job |
-| :--- | :--- | :---: | :--- |
-| **1** | `1_Chopper` | Done | Text → tokens |
-| **2** | `2_Objects` | In Progress | Tokens → AST |
-| **3** | `3_Rules` | In Progress | Types, `mut`, ranges |
-| **4** | `4_CWriter` | Working | AST → C |
+| Stage | Module | Job |
+| :--- | :--- | :--- |
+| **1** | `1_Chopper` | Text → tokens |
+| **2** | `2_Objects` | Tokens → AST |
+| **3** | `3_Rules` | Types, `mut`, ranges |
+| **4** | `4_CWriter` | AST → C |
+
+What works today is tracked feature by feature in the [Roadmap](#roadmap).
 
 - **Chopper** reads words, numbers, `..`, strings and symbols, and skips
   `//` comments. Every token keeps its line number.
