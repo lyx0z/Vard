@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="114" viewBox="0 0 800 114" role="img" aria-label="Vard pipeline: Chopper (done), Objects (in progress), Rules (planned), CWriter (planned)">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="114" viewBox="0 0 800 114" role="img" aria-label="Vard pipeline: Chopper (done), Objects (in progress), Rules (in progress), CWriter (working)">
   <style>
     text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; dominant-baseline: central; }
     .io   { font: 11px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; fill: #59636e; }
@@ -53,20 +53,20 @@
     <text x="228" y="71" class="name">Objects</text>
     <text x="228" y="92" class="sub">Parser · AST</text>
   </g>
-<line x1="370" y1="68.0" x2="402" y2="68.0" class="flow"/><path d="M401,63.0 L407,68.0 L401,73.0" class="head "/>
-<g class="planned">
+<line x1="370" y1="68.0" x2="402" y2="68.0" class="flow live"/><path d="M401,63.0 L407,68.0 L401,73.0" class="head live"/>
+<g class="active">
     <rect x="410" y="26" width="150" height="84" rx="10" class="box"/>
     <text x="424" y="46" class="num">03</text>
-    <text x="546" y="46" class="sub st" text-anchor="end">PLANNED</text>
-    <circle cx="485" cy="46" r="3.5" class="dot"/>
+    <text x="546" y="46" class="sub st" text-anchor="end">IN PROGRESS</text>
+    <circle cx="462" cy="46" r="3.5" class="dot"/>
     <text x="424" y="71" class="name">Rules</text>
     <text x="424" y="92" class="sub">Semantics</text>
   </g>
-<line x1="566" y1="68.0" x2="598" y2="68.0" class="flow"/><path d="M597,63.0 L603,68.0 L597,73.0" class="head "/>
-<g class="planned">
+<line x1="566" y1="68.0" x2="598" y2="68.0" class="flow live"/><path d="M597,63.0 L603,68.0 L597,73.0" class="head live"/>
+<g class="active">
     <rect x="606" y="26" width="150" height="84" rx="10" class="box"/>
     <text x="620" y="46" class="num">04</text>
-    <text x="742" y="46" class="sub st" text-anchor="end">PLANNED</text>
+    <text x="742" y="46" class="sub st" text-anchor="end">WORKING</text>
     <circle cx="681" cy="46" r="3.5" class="dot"/>
     <text x="620" y="71" class="name">CWriter</text>
     <text x="620" y="92" class="sub">C codegen</text>
