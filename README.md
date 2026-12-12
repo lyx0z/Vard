@@ -54,46 +54,18 @@ only[Parser] Token Peek() { }
 except[] void Main() { }
 ```
 
-**Plain-English logic.** `=` assigns; comparisons use words.
+**Plain-English logic.** `=` assigns; equality and logic use words.
 
 ```cs
 if status is "Dead" or "Stunned" { }
 ```
 
-**Planned for v1:** fixed-size arrays, growable lists, plain structs (no
-classes), `freeze`, unit-tagged ints (`int<hp>`), exhaustive `enum`s, arrow
-`switch`, multi-return, `watch` triggers, string interpolation and inline
-`test` blocks. Dictionaries and HashSets come later. See [`SPEC.md`](docs/SPEC.md).
+Everything else planned for v1 is in [`SPEC.md`](docs/SPEC.md) and the
+[Roadmap](#roadmap).
 
 ---
 
 ## Syntax Preview
-
-<table>
-<tr><th>Vard <code>.vrd</code></th><th>C output</th></tr>
-<tr>
-<td>
-
-```cs
-mut int[0..100] hp = 100;
-string name = "Vard";
-
-hp = 250; // error: out of range [0..100]
-```
-
-</td>
-<td>
-
-```c
-int hp = 100;
-const char* name = "Vard";
-
-/* never emitted: 3_Rules stops it */
-```
-
-</td>
-</tr>
-</table>
 
 Running `vard run examples/hello.vrd`:
 ```text
@@ -335,7 +307,8 @@ Vard/
 ├── examples/            # Sample .vrd programs (+ combat.c output)
 ├── docs/SPEC.md         # Language spec & roadmap
 ├── assets/              # Logo & README images
-└── CLAUDE.md            # Code style & review guidelines
+├── CLAUDE.md            # Code style & review guidelines
+└── LICENSE              # BSD 3-Clause
 ```
 
 ---
@@ -369,6 +342,13 @@ Roughly, the front end (lexer, parser, rules) is mostly mine. The back end
 (C output and CLI) is mostly Claude's. Claude also reviews every PR (rules
 in [`CLAUDE.md`](CLAUDE.md)) and explains anything it writes, so I can
 learn from it.
+
+---
+
+## License
+
+[BSD 3-Clause](LICENSE). Use it, change it, ship it; keep the copyright
+notice and don't use my name to promote your fork.
 
 ---
 
