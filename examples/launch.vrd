@@ -1,0 +1,68 @@
+// === Vard Example: Rocket Launch Check ===
+// Shows off: ranged math the compiler proves safe, bool logic,
+// string equality, comparisons, unary minus and mut state.
+
+string rocket = "Kestrel-7";
+string pad = "LC-39";
+string weather = "Clear";
+
+print("
++---------------------+
+|  LAUNCH CHECKLIST   |
++---------------------+");
+print(rocket);
+print(pad);
+
+// --- Fuel: two tanks, the total range is worked out for us ---
+int[0..500] main_tank = 420;
+int[0..100] reserve_tank = 80;
+int[0..600] total_fuel = main_tank + reserve_tank;   // proven: 0..600
+
+// --- Mass: crew size times weight, plus cargo ---
+int[1..6] crew = 4;
+int[50..90] kg_per_crew = 85;
+int[0..540] crew_mass = crew * kg_per_crew;          // proven: 50..540
+int[0..2000] cargo = 1200;
+int[0..2540] payload = crew_mass + cargo;            // proven: 50..2540
+
+print("[Fuel]");
+print(total_fuel);
+print("[Payload kg]");
+print(payload);
+
+// --- Countdown: mut, but it still can't leave its range ---
+mut int[0..10] countdown = 10;
+countdown = 3;
+// countdown = countdown - 1;  // error: Value range [-1..9] doesn't fit inside [0..10]
+
+print("[T-minus]");
+print(countdown);
+
+// --- Go / no-go checks, all plain-English logic ---
+bool fuel_ok = total_fuel >= 450;
+bool weather_ok = weather is "Clear" or weather is "Cloudy";
+bool too_heavy = payload > 2400;
+bool right_pad = pad is not "LC-40";
+bool go = fuel_ok and weather_ok and right_pad and not too_heavy;
+
+print("[Fuel ok]");
+print(fuel_ok);
+print("[Weather ok]");
+print(weather_ok);
+print("[Too heavy]");
+print(too_heavy);
+
+// --- Margins: how much room is left before each limit ---
+int spare_fuel = total_fuel - 450;
+int weight_margin = 2400 - payload;
+int over_limit = -weight_margin;
+
+print("[Spare fuel]");
+print(spare_fuel);
+print("[Weight margin kg]");
+print(weight_margin);
+print("[Over limit kg]");
+print(over_limit);
+
+print("=== GO FOR LAUNCH? ===");
+print(go);
