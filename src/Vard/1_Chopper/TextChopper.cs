@@ -63,6 +63,13 @@ public static class TextChopper
                 tokens.Add(new Token(TokenType.Range, "..", line));
                 i += 2;
             }
+            
+            else if (i + 1 < code.Length && code[i] is '<' or '>' && code[i + 1] == '=')
+            {
+                tokens.Add(new Token(TokenType.Symbol, code[i..(i + 2)], line));
+                i += 2;
+            }
+
             else if (i + 1 < code.Length && code[i] == '/' && code[i + 1] == '/')
             {
                 while (i < code.Length && code[i] != '\n')

@@ -5,6 +5,11 @@ public abstract record AstNode(int Line);
 // Expressions: things that produce a value
 public abstract record Expr(int Line) : AstNode(Line);
 
+public record BoolExpr(bool Value, int Line) : Expr(Line);
+public record UnaryExpr(string Op, Expr Right, int Line) : Expr(Line);
+public record BinaryExpr(Expr Left, string Op, Expr Right, int Line) : Expr(Line);
+
+
 public record NumberExpr(int Value, int Line) : Expr(Line);
 
 public record StringExpr(string Value, int Line) : Expr(Line);
