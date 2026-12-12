@@ -7,6 +7,7 @@
   <Folder Name="/examples/">
     <File Path="examples/combat.vrd" />
     <File Path="examples/hello.vrd" />
+    <File Path="examples/launch.vrd" />
   </Folder>
   <Project Path="src/Vard/Vard.csproj" />
   <Project Path="Vard.Tests/Vard.Tests.csproj" />
