@@ -10,7 +10,7 @@ Vard is a custom programming language compiler written from scratch in modern C#
 ## Who Wrote What
 The owner is learning. Keep credit honest.
 - **Owner:** language design, `SPEC.md`, `1_Chopper`, most of `2_Objects`, `3_Rules` + its tests.
-- **Claude:** `4_CWriter`, `Program.cs` (CLI + gcc runner), `CompileError.cs`, parser helpers (`Peek`, `ParseAssign`, `ParseStatement`, `ParseInt`), most of the README art and text.
+- **Claude:** `4_CWriter` + its tests, `MathRange` + expression tests in `3_Rules`, `Program.cs` (CLI + gcc runner), `CompileError.cs`, parser helpers (`Peek`, `ParseAssign`, `ParseStatement`, `ParseInt`), most of the README art and text.
 - When Claude writes a meaningful piece of code, update this list and the "How I Use AI" section in `README.md`.
 
 ## How to Help

@@ -39,6 +39,16 @@ int[0..9] index = 3;
 int[0..100] wide = index; // ok: 0..9 fits inside 0..100
 ```
 
+Math keeps ranges: if both sides of `+`, `-` or `*` are ranged, the result
+is too, so it can go straight into a ranged variable. `/` is unranged for now.
+
+```vard
+int[0..10] a = 4;
+int[0..10] b = 6;
+int[0..20] sum = a + b;   // ok: 0..20
+int[0..50] area = a * b;  // error: 0..100 doesn't fit inside 0..50
+```
+
 ### Range Operators (`..` and `..<`)
 One bracketed range syntax works everywhere: types, loops, array indexing and
 slicing.
@@ -80,10 +90,14 @@ except[] int max_hp = 100;                // public: every file
 
 ## 2. Plain-English Conditions & Control Flow
 
-### Word Operators (`is`, `is not`, `and`, `or`)
+### Word Operators (`is`, `is not`, `and`, `or`, `not`)
 `=` is only for assignment. Equality and boolean logic use words, and `is`
-supports chained value checks. Ordering comparisons keep their symbols:
-`<`, `>`, `<=`, `>=`.
+supports chained value checks (planned). Ordering comparisons keep their
+symbols: `<`, `>`, `<=`, `>=`. `is` works on `int`, `bool` and `string`
+(strings compare by text), but both sides must have the same type.
+
+Precedence, loosest first: `or`, `and`, `is` / `is not`, `<` `>` `<=` `>=`,
+`+` `-`, `*` `/`, then unary `-` and `not`. Parentheses override it.
 
 ```vard
 if status is "Dead" or "Stunned" {
@@ -337,14 +351,14 @@ In v1 every pipeline ends with a terminal stage.
 ```
 
 1. **`1_Chopper` (Done):** `TextChopper.Chop(string code)` -> `List<Token>` (`Word`, `Number`, `Range`, `String`, `Symbol`, `Eof`) with line numbers, `_` identifiers, `//` comment skipping and errors on unterminated strings.
-2. **`2_Objects` (In Progress):** Parses tokens into AST nodes: declarations, assignments, `print(...)`.
-3. **`3_Rules` (In Progress):** Semantic analysis. Done: known types (`int`, `string`), duplicate names, declared-before-use, `mut` on reassignment, range validity (`min <= max`, ints only), literal range bounds, and range-into-range copies (an unranged int can't go into a ranged one). Planned: `freeze`, range arithmetic, unit tags, access checks, exhaustive `switch`.
-4. **`4_CWriter` (Working):** Emits C, which `gcc` compiles and `vard run` executes.
+2. **`2_Objects` (In Progress):** Parses tokens into AST nodes: declarations, assignments, `print(...)`, and expressions (`BoolExpr`, `UnaryExpr`, `BinaryExpr`) by precedence climbing.
+3. **`3_Rules` (In Progress):** Semantic analysis. Done: known types (`int`, `string`, `bool`), duplicate names, declared-before-use, `mut` on reassignment, operator types, range validity (`min <= max`, ints only), literal range bounds, range-into-range copies (an unranged int can't go into a ranged one) and range math for `+` / `-` / `*`. Planned: `freeze`, ranges through `/`, negative range bounds, unit tags, access checks, exhaustive `switch`.
+4. **`4_CWriter` (Working):** Emits C, which `gcc` compiles and `vard run` executes. Immutable variables become `const`, every operator is parenthesized, and string `is` uses `strcmp`.
 
 ---
 
 ## Milestones
-1. Expressions + `if` / `for` loops (with `..` and `..<`)
+1. `if` / `while` / `for` loops (with `..` and `..<`); expressions are done
 2. Fixed-size arrays (compile-time index checks)
 3. Growable lists
 4. `->` pipelines (terminal stages first)

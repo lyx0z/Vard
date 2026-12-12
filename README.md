@@ -243,10 +243,12 @@ What works today is tracked feature by feature in the [Roadmap](#roadmap).
 - **Chopper** reads words, numbers, `..`, strings and symbols, and skips
   `//` comments. Every token keeps its line number.
 - **Objects** understands declarations (`mut`, `int[0..100]`), assignments
-  (`hp = 50;`) and `print(...)`.
-- **Rules** checks known types, `mut`, declared-before-use, duplicate
-  names and range bounds (literals and range-into-range copies).
-- **CWriter** turns `int` / `string` / assignments / `print` into C.
+  (`hp = 50;`), `print(...)` and expressions with precedence (`or` < `and` <
+  `is` < `<` `>` < `+` `-` < `*` `/` < unary `-` / `not`).
+- **Rules** checks known types (`int`, `string`, `bool`), `mut`,
+  declared-before-use, duplicate names, operator types, and range bounds
+  (literals, range-into-range copies and range math like `a + b`).
+- **CWriter** turns `int` / `string` / `bool`, expressions, assignments and `print` into C.
 
 Bad Vard code stops the pipeline with a `CompileError` that names the line:
 ```text
@@ -258,7 +260,9 @@ Error: Line 1: Unknown variable 'nope'
 - [x] Lexer: words, numbers, ranges, strings, symbols, comments
 - [x] Parser: variable declarations, assignments, `print(...)` → AST
 - [ ] Parser: functions, `only[...]` / `except[...]` visibility
-- [ ] Expressions, `is` / `and` / `or`, `if`, `while`, `switch`
+- [x] Expressions: `bool`, math, `<` `>` `<=` `>=`, `is` / `is not`, `and` / `or` / `not`
+- [ ] Chained `is` checks (`status is "Dead" or "Stunned"`)
+- [ ] `if`, `while`, `switch`
 - [ ] `for` loops over `[..]` and `[..<]`, typed loop variables
 - [ ] Fixed-size arrays with compile-time index checks
 - [ ] Growable lists (`List<T>`)
@@ -267,7 +271,9 @@ Error: Line 1: Unknown variable 'nope'
 - [ ] Dictionaries & HashSets
 - [x] Rules: mutability, type checks, declared-before-use
 - [x] Rules: range bounds for literals and variable copies (`int[0..100]`)
-- [ ] Rules: `freeze`, unit tags (`int<hp>`), range arithmetic
+- [x] Rules: range math for `+` / `-` / `*`
+- [ ] Rules: `freeze`, unit tags (`int<hp>`), ranges through `/`
+- [ ] Negative range bounds (`int[-10..10]`)
 - [ ] Enums, multi-return, string interpolation, `watch`, `test`
 - [x] CWriter: emit C, compile with `gcc` (`vard run`)
 - [ ] Self-hosting: rewrite the compiler in Vard
@@ -331,7 +337,8 @@ are still above my level. Here's an honest split:
 
 **Claude wrote:**
 
-- `4_CWriter/CodeWriter.cs`: the whole C code generator
+- `4_CWriter/CodeWriter.cs`: the whole C code generator, plus its tests
+- In `3_Rules`: range math for `+` / `-` / `*` (`MathRange`) and the expression tests
 - `Program.cs`: the `vard run` CLI and the `gcc` runner
 - `CompileError.cs`, plus parser helpers (`Peek`, `ParseAssign`,
   `ParseStatement`, `ParseInt`) and `Eof` handling
