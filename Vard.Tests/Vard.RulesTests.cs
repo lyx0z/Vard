@@ -155,7 +155,7 @@ public class RulesTests
             """;
 
         var ex = Assert.Throws<CompileError>(() => Check(code));
-        Assert.Contains("Cannot fit unranged 'raw' into [0..100]", ex.Message);
+        Assert.Contains("Cannot fit unranged value into [0..100]", ex.Message);
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public class RulesTests
             """;
 
         var ex = Assert.Throws<CompileError>(() => Check(code));
-        Assert.Contains("Range [0..200] of 'boss_hp' doesn't fit inside [0..100]", ex.Message);
+        Assert.Contains("Value range [0..200] doesn't fit inside [0..100]", ex.Message);
     }
 
     [Fact]
@@ -179,7 +179,7 @@ public class RulesTests
             """;
 
         var ex = Assert.Throws<CompileError>(() => Check(code));
-        Assert.Contains("'s' is 'string', expected 'int'", ex.Message);
+        Assert.Contains("expected 'int', got 'string'", ex.Message);
     }
 
     [Fact]
@@ -191,5 +191,137 @@ public class RulesTests
 
         var ex = Assert.Throws<CompileError>(() => Check(code));
         Assert.Contains("Unknown variable 'ghost'", ex.Message);
+    }
+
+    [Fact]
+    public void BoolVariables_PassWithoutErrors()
+    {
+        var code = """
+            bool alive = true;
+            mut bool done = false;
+            done = not alive;
+            print(alive and done);
+            """;
+
+        var ex = Record.Exception(() => Check(code));
+        Assert.Null(ex);
+    }
+
+    [Fact]
+    public void MathOnString_Throws()
+    {
+        var code = """
+            int x = 1 + "two";
+            """;
+
+        var ex = Assert.Throws<CompileError>(() => Check(code));
+        Assert.Contains("Operator '+' needs two ints", ex.Message);
+    }
+
+    [Fact]
+    public void ComparisonResult_IsBool()
+    {
+        var code = """
+            int x = 1 < 2;
+            """;
+
+        var ex = Assert.Throws<CompileError>(() => Check(code));
+        Assert.Contains("expected 'int', got 'bool'", ex.Message);
+    }
+
+    [Fact]
+    public void IsAndIsNot_WorkOnSameTypes()
+    {
+        var code = """
+            bool a = 1 is 1;
+            bool b = "x" is not "y";
+            bool c = true is false;
+            """;
+
+        var ex = Record.Exception(() => Check(code));
+        Assert.Null(ex);
+    }
+
+    [Fact]
+    public void IsOnDifferentTypes_Throws()
+    {
+        var code = """
+            bool a = 1 is "1";
+            """;
+
+        var ex = Assert.Throws<CompileError>(() => Check(code));
+        Assert.Contains("Cannot compare 'int' and 'string'", ex.Message);
+    }
+
+    [Fact]
+    public void AndOnInts_Throws()
+    {
+        var code = """
+            bool a = 1 and 2;
+            """;
+
+        var ex = Assert.Throws<CompileError>(() => Check(code));
+        Assert.Contains("Operator 'and' needs two bools", ex.Message);
+    }
+
+    [Fact]
+    public void MinusOnBool_Throws()
+    {
+        var code = """
+            int x = -true;
+            """;
+
+        var ex = Assert.Throws<CompileError>(() => Check(code));
+        Assert.Contains("Cannot use '-' on 'bool'", ex.Message);
+    }
+
+    [Fact]
+    public void NotOnInt_Throws()
+    {
+        var code = """
+            bool b = not 5;
+            """;
+
+        var ex = Assert.Throws<CompileError>(() => Check(code));
+        Assert.Contains("Cannot use 'not' on 'int'", ex.Message);
+    }
+
+    [Fact]
+    public void RangedMath_FitsInRange()
+    {
+        var code = """
+            int[0..100] x = 2 + 3;
+            int[5..10] a = 7;
+            int[0..5] b = 2;
+            int[0..10] diff = a - b;
+            int[0..50] area = a * b;
+            """;
+
+        var ex = Record.Exception(() => Check(code));
+        Assert.Null(ex);
+    }
+
+    [Fact]
+    public void RangedMath_OutOfRange_Throws()
+    {
+        var code = """
+            int[0..10] a = 4;
+            int[0..10] b = 6;
+            int[0..50] product = a * b;
+            """;
+
+        var ex = Assert.Throws<CompileError>(() => Check(code));
+        Assert.Contains("Value range [0..100] doesn't fit inside [0..50]", ex.Message);
+    }
+
+    [Fact]
+    public void Division_IsUnranged()
+    {
+        var code = """
+            int[0..10] x = 10 / 2;
+            """;
+
+        var ex = Assert.Throws<CompileError>(() => Check(code));
+        Assert.Contains("Cannot fit unranged value into [0..10]", ex.Message);
     }
 }

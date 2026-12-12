@@ -6,6 +6,8 @@ public class RuleChecker
 {
     private readonly Dictionary<string, DeclaredVar> _vars = new();
 
+    private record ExprInfo(string TypeName, TypeRange? Range);
+
     public void Check(List<Stmt> list)
     {
         foreach (var i in list)
@@ -18,7 +20,7 @@ public class RuleChecker
                         throw new CompileError($"Variable '{v.Name}' is already declared", v.Line);
                     }
 
-                    if (v.TypeName is not ("int" or "string"))
+                    if (v.TypeName is not ("int" or "string" or "bool"))
                     {
                         throw new CompileError($"Unknown type '{v.TypeName}'", v.Line);
                     }
@@ -52,79 +54,147 @@ public class RuleChecker
                     {
                         throw new CompileError($"Cannot reassign immutable variable '{a.Name}'", a.Line);
                     }
-                    
+
                     CheckValue(a.Value, target.TypeName, target.Range);
                     break;
+               
                 case PrintStmt p:
-                    if (p.Value is IdentifierExpr id && !_vars.ContainsKey(id.Name))
-                    {
-                        throw new CompileError($"Unknown variable '{id.Name}'", id.Line);
-                    }
+                    GetExprInfo(p.Value);
                     break;
+
             }
         }
     }
 
     private void CheckValue(Expr value, string expectedType, TypeRange? expectedRange)
     {
-        switch (value)
+        var actual = GetExprInfo(value);
+
+        if (actual.TypeName != expectedType)
         {
-            case NumberExpr n:
-                if (expectedType != "int")
-                {
-                    throw new CompileError($"Type mismatch: expected '{expectedType}', got 'int'", n.Line);
-                }
+            throw new CompileError(
+                $"Type mismatch: expected '{expectedType}', got '{actual.TypeName}'",
+                value.Line
+            );
+        }
 
-                if (expectedRange != null && (n.Value < expectedRange.Min || n.Value > expectedRange.Max))
-                {
-                    throw new CompileError(
-                        $"Value {n.Value} is out of range [{expectedRange.Min}..{expectedRange.Max}]",
-                        n.Line
-                    );
-                }
+        if (expectedRange != null)
+        {
+            if (actual.Range == null)
+            {
+                throw new CompileError(
+                    $"Cannot fit unranged value into [{expectedRange.Min}..{expectedRange.Max}]",
+                    value.Line
+                );
+            }
 
-                break;
-            case StringExpr s:
-                if (expectedType != "string")
-                {
-                    throw new CompileError($"Type mismatch: expected '{expectedType}', got 'string'", s.Line);
-                }
-
-                break;
-            case IdentifierExpr id:
-                if (!_vars.TryGetValue(id.Name, out var source))
-                {
-                    throw new CompileError($"Unknown variable '{id.Name}'", id.Line);
-                }
-
-                if (source.TypeName != expectedType)
-                {
-                    throw new CompileError(
-                        $"Type mismatch: '{id.Name}' is '{source.TypeName}', expected '{expectedType}'",
-                        id.Line
-                    );
-                }
-
-                if (expectedRange != null)
-                {
-                    if (source.Range == null)
-                    {
-                        throw new CompileError(
-                            $"Cannot fit unranged '{id.Name}' into [{expectedRange.Min}..{expectedRange.Max}]",
-                            id.Line
-                        );
-                    }
-
-                    if (source.Range.Min < expectedRange.Min || source.Range.Max > expectedRange.Max)
-                    {
-                        throw new CompileError(
-                            $"Range [{source.Range.Min}..{source.Range.Max}] of '{id.Name}' doesn't fit inside [{expectedRange.Min}..{expectedRange.Max}]",
-                            id.Line
-                        );
-                    }
-                }
-
-                break;
+            if (actual.Range.Min < expectedRange.Min || actual.Range.Max > expectedRange.Max)
+            {
+                var message = actual.Range.Min == actual.Range.Max
+                    ? $"Value {actual.Range.Min} is out of range [{expectedRange.Min}..{expectedRange.Max}]"
+                    : $"Value range [{actual.Range.Min}..{actual.Range.Max}] doesn't fit inside [{expectedRange.Min}..{expectedRange.Max}]";
+                throw new CompileError(message, value.Line);
+            }
         }
     }
+
+
+    private ExprInfo GetExprInfo(Expr expr)
+    {
+        switch (expr)
+        {
+            case NumberExpr n:
+                return new ExprInfo("int", new TypeRange(n.Value, n.Value));
+
+            case StringExpr:
+                return new ExprInfo("string", null);
+
+            case BoolExpr:
+                return new ExprInfo("bool", null);
+
+            case IdentifierExpr id:
+                if (!_vars.TryGetValue(id.Name, out var v))
+                    throw new CompileError($"Unknown variable '{id.Name}'", id.Line);
+                return new ExprInfo(v.TypeName, v.Range);
+
+            case UnaryExpr u:
+                var right = GetExprInfo(u.Right);
+                if (u.Op == "-")
+                {
+                    if (right.TypeName != "int")
+                        throw new CompileError($"Cannot use '-' on '{right.TypeName}'", u.Line);
+                    var flipped = right.Range != null
+                        ? new TypeRange(-right.Range.Max, -right.Range.Min)
+                        : null;
+                    return new ExprInfo("int", flipped);
+                }
+
+                if (u.Op == "not")
+                {
+                    if (right.TypeName != "bool")
+                        throw new CompileError($"Cannot use 'not' on '{right.TypeName}'", u.Line);
+                    return new ExprInfo("bool", null);
+                }
+
+                throw new CompileError($"Unknown operator '{u.Op}'", u.Line);
+
+            case BinaryExpr b:
+                var l = GetExprInfo(b.Left);
+                var r = GetExprInfo(b.Right);
+
+                if (b.Op is "+" or "-" or "*" or "/")
+                {
+                    if (l.TypeName != "int" || r.TypeName != "int")
+                        throw new CompileError($"Operator '{b.Op}' needs two ints", b.Line);
+                    return new ExprInfo("int", MathRange(b.Op, l.Range, r.Range));
+                }
+
+                if (b.Op is "<" or ">" or "<=" or ">=")
+                {
+                    if (l.TypeName != "int" || r.TypeName != "int")
+                        throw new CompileError($"Operator '{b.Op}' needs two ints", b.Line);
+                    return new ExprInfo("bool", null);
+                }
+
+                if (b.Op is "is" or "is not")
+                {
+                    if (l.TypeName != r.TypeName)
+                        throw new CompileError($"Cannot compare '{l.TypeName}' and '{r.TypeName}'", b.Line);
+                    return new ExprInfo("bool", null);
+                }
+
+                if (b.Op is "and" or "or")
+                {
+                    if (l.TypeName != "bool" || r.TypeName != "bool")
+                        throw new CompileError($"Operator '{b.Op}' needs two bools", b.Line);
+                    return new ExprInfo("bool", null);
+                }
+
+                throw new CompileError($"Unknown operator '{b.Op}'", b.Line);
+
+            default:
+                throw new CompileError("Unknown expression", expr.Line);
+        }
+    }
+
+    // Interval math: if both sides have a known range, the result does too.
+    private static TypeRange? MathRange(string op, TypeRange? l, TypeRange? r)
+    {
+        if (l == null || r == null)
+            return null;
+
+        switch (op)
+        {
+            case "+":
+                return new TypeRange(l.Min + r.Min, l.Max + r.Max);
+            case "-":
+                return new TypeRange(l.Min - r.Max, l.Max - r.Min);
+            case "*":
+                int[] corners = [l.Min * r.Min, l.Min * r.Max, l.Max * r.Min, l.Max * r.Max];
+                return new TypeRange(corners.Min(), corners.Max());
+            default:
+                return null; // '/' stays unranged for now
+        }
+    }
+
 }
